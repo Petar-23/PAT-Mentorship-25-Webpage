@@ -11,7 +11,7 @@ export function Schluss() {
             <span className="dim">Die erste Lektion</span>
             <span>wartet schon.</span>
           </h2>
-          <p className="lead">Du startest bei den Grundlagen und baust Schritt für Schritt auf. Wenn es nicht passt, kündigst du zum Monatsende.</p>
+          <p className="lead">Du startest bei den Grundlagen und baust Schritt für Schritt auf. Wenn es nicht passt, kündigst du zum Ende deines Abrechnungsmonats.</p>
           <div className="cta">
             <a className="btn btn-accent" href={checkoutHref('final')} data-cta={ctaSource('final')}>
               {CTA_LABEL} <span className="arr" aria-hidden="true">→</span>

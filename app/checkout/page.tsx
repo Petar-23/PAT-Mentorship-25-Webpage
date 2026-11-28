@@ -7,7 +7,7 @@ import { CheckoutStartForm } from '@/components/checkout/checkout-start-form'
 import { hasRunningMembership, resolveSignedInEmail } from '@/lib/checkout-access'
 import { isGuestCheckoutEnabled, legacyEntryPath } from '@/lib/checkout-mode'
 import { sanitizeSource } from '@/lib/checkout-guest.mjs'
-import { CHECKOUT_PAYMENT_METHODS, EARLY_START_CONSENT_TEXT, MENTORSHIP_OFFER, PROVIDER } from '@/lib/legal-texts'
+import { CHECKOUT_PAYMENT_METHODS, CHECKOUT_TERMS_VERSION, EARLY_START_CONSENT_TEXT, MENTORSHIP_OFFER, PROVIDER } from '@/lib/legal-texts'
 
 // Kurzer Schritt vor Stripe (Gast-Checkout, Schalter CHECKOUT_GUEST_ENABLED): Preis, Laufzeit,
 // Kündigung, Zahlungsarten (§ 312j Abs. 1 BGB), Links zu AGB und Widerrufsbelehrung und die nicht
@@ -37,6 +37,7 @@ const CONSENT_ERROR =
 const FORM_ERRORS: Record<string, string> = {
   stripe: `Die Zahlung konnte gerade nicht gestartet werden. Bitte versuche es noch einmal. Klappt es wieder nicht, schreib an ${PROVIDER.email}.`,
   'zu-viele': 'Zu viele Versuche in kurzer Zeit. Bitte warte ein paar Minuten und versuche es dann erneut.',
+  fassung: 'Die Vertragsinformationen wurden aktualisiert. Bitte lies die aktuelle Fassung und bestätige sie erneut.',
   sitzung: 'Die Anfrage kam nicht von dieser Seite. Bitte lade die Seite neu und versuche es erneut.',
 }
 
@@ -116,7 +117,7 @@ export default async function CheckoutPage({ searchParams }: PageProps) {
             ) : null}
 
             <div className="mt-6">
-              <CheckoutStartForm src={src} consentText={EARLY_START_CONSENT_TEXT} consentError={consentError} />
+              <CheckoutStartForm src={src} consentText={EARLY_START_CONSENT_TEXT} termsVersion={CHECKOUT_TERMS_VERSION} consentError={consentError} />
             </div>
 
             {userId ? null : (

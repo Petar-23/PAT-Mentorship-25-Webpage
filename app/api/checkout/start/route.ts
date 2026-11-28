@@ -90,6 +90,10 @@ export async function POST(request: Request) {
 
   if (!isSameOriginRequest(request)) return seeOther(checkoutPath({ fehler: 'sitzung', src: parsed.src }))
   if (!parsed.ok) return seeOther(checkoutPath({ fehler: 'zustimmung', src: parsed.src }))
+  // Ein offener Tab mit alter Fassung darf keine Zustimmung zur neuen Fassung speichern.
+  if (fields.terms_version !== CHECKOUT_TERMS_VERSION) {
+    return seeOther(checkoutPath({ fehler: 'fassung', src: parsed.src }))
+  }
   if (limiter.consume(getClientIp(request)).limited) {
     return seeOther(checkoutPath({ fehler: 'zu-viele', src: parsed.src }))
   }

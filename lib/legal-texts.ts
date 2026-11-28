@@ -7,9 +7,8 @@
 //
 // Keine Imports: Tests laden die Datei direkt (lib/checkout-mail.test.mjs).
 //
-// ANWALTLICH PRÜFEN: AGB und Widerrufsbelehrung stehen hier unverändert so, wie sie bisher auf den
-// Seiten standen (Stand Januar 2026). Die Sofortstart-Zustimmung und die Pflichtangaben für den
-// Checkout sind Entwürfe. Bei jeder inhaltlichen Änderung die Version hochzählen und den alten
+// ANWALTLICH PRÜFEN: Die Änderungen an AGB, Widerrufsbelehrung und Sofortstart-Zustimmung
+// sind ein gemeinsam zu prüfender Entwurf. Bei jeder inhaltlichen Änderung die Version hochzählen und den alten
 // Zustimmungstext in EARLY_START_CONSENT_TEXTS behalten (Nachweis für frühere Käufe).
 
 export type LegalLink = { text: string; href: string; newTab?: boolean }
@@ -47,17 +46,27 @@ export const PROVIDER = Object.freeze({
   email: 'kontakt@price-action-trader.de',
 })
 
+const CANCELLATION_LINK: LegalLink = { text: 'Verträge hier kündigen', href: `${SITE_URL}/kuendigen` }
+const WITHDRAWAL_LINK: LegalLink = { text: 'Vertrag widerrufen', href: `${SITE_URL}/widerrufen` }
+
+const WITHDRAWAL_FOR_SERVICES =
+  'Bei entgeltlichen Dienstleistungen, etwa Live-Sessions, erlischt das Widerrufsrecht vor Ablauf der Widerrufsfrist erst mit vollständiger Erbringung der vertraglich geschuldeten Dienstleistung, wenn Sie dem vorzeitigen Beginn ausdrücklich zugestimmt und bestätigt haben, dass Sie Ihr Widerrufsrecht bei vollständiger Vertragserfüllung verlieren.'
+const WITHDRAWAL_FOR_CONTENT =
+  'Bei entgeltlichen digitalen Inhalten, die nicht auf einem körperlichen Datenträger geliefert werden, kann das Widerrufsrecht bereits mit Beginn der Bereitstellung erlöschen. Voraussetzung ist, dass Sie dem Beginn vor Ablauf der Widerrufsfrist ausdrücklich zugestimmt und Ihre Kenntnis vom Erlöschen mit Beginn der Bereitstellung bestätigt haben. Wir müssen Ihnen außerdem eine Vertragsbestätigung nach § 312f BGB zur Verfügung gestellt haben.'
+const WITHDRAWAL_COMPENSATION =
+  'Wenn Sie verlangt haben, dass wir vor Ablauf der Widerrufsfrist mit einer entgeltlichen Dienstleistung beginnen, und wir Sie ordnungsgemäß über das Widerrufsrecht und den Wertersatz informiert haben, kann bei einem Widerruf anteiliger Wertersatz für die bis dahin erbrachten Dienstleistungen anfallen.'
+
 const CONTACT_MAIL_LINK: LegalLink = { text: `E-Mail: ${PROVIDER.email}`, href: `mailto:${PROVIDER.email}` }
 
 // ---------------------------------------------------------------------------
-// AGB (Wortlaut unverändert von app/AGB/page.tsx übernommen)
+// AGB
 // ---------------------------------------------------------------------------
 
 export const AGB: LegalDocument = {
   title: 'Allgemeine Geschäftsbedingungen (AGB)',
   company: 'der Maric Capital GmbH',
-  stand: 'Januar 2026',
-  version: '2026-01',
+  stand: 'November 2026',
+  version: '2026-11',
   sections: [
     {
       heading: '§ 1 Geltungsbereich',
@@ -113,8 +122,8 @@ export const AGB: LegalDocument = {
           items: [
             ['keine Mindestlaufzeit'],
             ['verlängert sich automatisch um je einen Monat'],
-            ['jederzeit kündbar mit Frist von 1 Tag zum Monatsende'],
-            ['Kündigung über den „Mitgliedschaft verwalten“-Button auf der Plattform (führt zum Stripe-Customer-Portal), die Stripe-Customer-Portal-Funktion oder per E-Mail an kontakt@price-action-trader.de'],
+            ['Die ordentliche Kündigung ist mit einer Frist von einem Tag zum Ende des jeweiligen Abrechnungsmonats möglich. Der erste Abrechnungsmonat beginnt am Tag der Buchung. Bei einer ordentlichen Kündigung bleibt der Zugang bis zum Ende des bezahlten Zeitraums bestehen.'],
+            ['Kündigung online ohne Anmeldung über „', CANCELLATION_LINK, '“, über die Abo-Verwaltung im Mitgliederbereich oder per E-Mail an kontakt@price-action-trader.de. Das Recht zur außerordentlichen Kündigung bleibt unberührt.'],
           ],
         },
       ],
@@ -134,9 +143,10 @@ export const AGB: LegalDocument = {
               { text: 'price-action-trader.de/Widerruf', href: 'https://price-action-trader.de/Widerruf', newTab: true },
               ' abrufbar und wird per E-Mail nach Kauf zugesandt.',
             ],
-            [
-              'Vorzeitiges Erlöschen des Widerrufsrechts: Durch Akzeptanz dieser AGB und Abschluss des Checkouts erklären Sie sich ausdrücklich damit einverstanden, dass vor Ablauf der Widerrufsfrist mit der Erbringung der Dienstleistung begonnen wird (sofortiger Zugang zu allen Inhalten, Live-Calls, der Community und dem Mitgliederbereich). Ihnen ist bekannt und Sie bestätigen, dass Sie durch diese ausdrückliche Forderung Ihr Widerrufsrecht bereits mit Beginn der Leistungserbringung vollständig und unwiderruflich verlieren (§ 356 Abs. 5 BGB). Der Anbieter gewährt den vollständigen Zugang unmittelbar nach Zahlungseingang, womit das Widerrufsrecht erlischt. Bei Event-Tickets erlischt es spätestens mit Beginn der Veranstaltung.',
-            ],
+            [WITHDRAWAL_FOR_SERVICES],
+            [WITHDRAWAL_FOR_CONTENT],
+            [WITHDRAWAL_COMPENSATION],
+            ['Gesetzliche Ausnahmen vom Widerrufsrecht bleiben unberührt, etwa bei bestimmten Freizeitveranstaltungen mit festem Termin (§ 312g Abs. 2 Nr. 9 BGB), sofern die Voraussetzungen im konkreten Fall erfüllt sind.'],
           ],
         },
       ],
@@ -194,18 +204,18 @@ export const AGB: LegalDocument = {
       ],
     },
   ],
-  closing: 'Maric Capital GmbH - Januar 2026',
+  closing: 'Maric Capital GmbH - November 2026',
 }
 
 // ---------------------------------------------------------------------------
-// Widerrufsbelehrung mit Muster-Widerrufsformular (Wortlaut unverändert von app/Widerruf/page.tsx)
+// Widerrufsbelehrung mit Muster-Widerrufsformular
 // ---------------------------------------------------------------------------
 
 export const WIDERRUFSBELEHRUNG: LegalDocument & { form: WithdrawalForm } = {
   title: 'Widerrufsbelehrung',
   company: 'der Maric Capital GmbH',
-  stand: 'Januar 2026',
-  version: '2026-01',
+  stand: 'November 2026',
+  version: '2026-11',
   sections: [
     {
       heading: 'Widerrufsrecht für Verbraucher',
@@ -224,7 +234,9 @@ export const WIDERRUFSBELEHRUNG: LegalDocument & { form: WithdrawalForm } = {
         {
           type: 'paragraph',
           content: [
-            'Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung (z. B. E-Mail oder Brief) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.',
+            'Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mit einer eindeutigen Erklärung über Ihren Entschluss informieren. Sie können uns per E-Mail oder Brief schreiben oder ohne Anmeldung unsere Online-Funktion „',
+            WITHDRAWAL_LINK,
+            '“ nutzen. Das untenstehende Muster-Widerrufsformular ist freiwillig. Zur Wahrung der Widerrufsfrist genügt es, dass Sie Ihre Erklärung vor Ablauf der Frist absenden.',
           ],
         },
       ],
@@ -244,20 +256,17 @@ export const WIDERRUFSBELEHRUNG: LegalDocument & { form: WithdrawalForm } = {
         {
           type: 'paragraph',
           content: [
-            'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen unverzüglich und spätestens binnen 14 Tagen ab Erhalt Ihrer Widerrufserklärung zurückzuzahlen.',
+            'Wenn Sie diesen Vertrag widerrufen, erstatten wir Ihnen alle erhaltenen Zahlungen unverzüglich und spätestens binnen 14 Tagen ab Eingang Ihres Widerrufs. Für die Rückzahlung verwenden wir dasselbe Zahlungsmittel wie bei der ursprünglichen Transaktion, sofern nicht ausdrücklich etwas anderes vereinbart wurde. Für die Rückzahlung berechnen wir keine Entgelte.',
           ],
         },
+        { type: 'paragraph', content: [WITHDRAWAL_COMPENSATION] },
       ],
     },
     {
       heading: 'Vorzeitiges Erlöschen des Widerrufsrechts',
       blocks: [
-        {
-          type: 'paragraph',
-          content: [
-            'Bei allen monatlichen Mentoring-Programmen (Gruppen-Mentorship und privates 1:1-Mentoring) erlischt Ihr Widerrufsrecht vollständig und endgültig bereits mit Beginn der Leistungserbringung, wenn Sie vor Absenden Ihrer Bestellung ausdrücklich verlangt haben, dass wir vor Ablauf der Widerrufsfrist mit der Ausführung der Dienstleistung beginnen, und gleichzeitig bestätigt haben, dass Ihnen bewusst ist, dass Sie Ihr Widerrufsrecht mit Beginn der Leistungserbringung vollständig verlieren. Siehe auch AGB § 7 für Details.',
-          ],
-        },
+        { type: 'paragraph', content: [WITHDRAWAL_FOR_SERVICES] },
+        { type: 'paragraph', content: [WITHDRAWAL_FOR_CONTENT] },
       ],
     },
   ],
@@ -278,7 +287,7 @@ export const WIDERRUFSBELEHRUNG: LegalDocument & { form: WithdrawalForm } = {
     ],
     footnote: '(*) Unzutreffendes streichen',
   },
-  closing: 'Maric Capital GmbH - Januar 2026',
+  closing: 'Maric Capital GmbH - November 2026',
 }
 
 // ---------------------------------------------------------------------------
@@ -312,15 +321,119 @@ export const CHECKOUT_PAYMENT_METHODS: readonly string[] = Object.freeze([
 // ANWALTLICH PRÜFEN: Entwurf, orientiert an AGB § 7 und der Rechtsprüfung vom 25.09.2026.
 // Digitale Inhalte (Lektionen, Aufzeichnungen): Erlöschen mit Beginn der Bereitstellung.
 // Dienstleistungen (Live-Sessions): Erlöschen erst mit vollständiger Erbringung, vorher Wertersatz.
-export const EARLY_START_CONSENT_VERSION = 'sofortstart-2026-09-25-entwurf'
+export const EARLY_START_CONSENT_VERSION = 'sofortstart-2026-11-28-entwurf'
+const PREVIOUS_TERMS_VERSION = 'agb-2026-01_widerruf-2026-01_sofortstart-2026-09-25-entwurf'
 
 export const CHECKOUT_TERMS_VERSION = `agb-${AGB.version}_widerruf-${WIDERRUFSBELEHRUNG.version}_${EARLY_START_CONSENT_VERSION}`
 
 /** Wortlaut je terms_version. Alte Einträge nie löschen, sie belegen frühere Zustimmungen. */
 export const EARLY_START_CONSENT_TEXTS: Readonly<Record<string, string>> = Object.freeze({
-  [CHECKOUT_TERMS_VERSION]:
+  [PREVIOUS_TERMS_VERSION]:
     'Ich verlange ausdrücklich, dass die Maric Capital GmbH vor Ablauf der Widerrufsfrist mit der Leistung beginnt und mir sofort nach der Zahlung Zugang zur PAT Mentorship gewährt. Mir ist bekannt, dass mein Widerrufsrecht für die digitalen Inhalte (Lektionen und Aufzeichnungen) mit Beginn der Bereitstellung erlischt und für die Dienstleistungen (Live-Sessions) erst, wenn sie vollständig erbracht sind. Widerrufe ich vorher, zahle ich für die bis zum Widerruf erbrachten Dienstleistungen anteiligen Wertersatz.',
+  [CHECKOUT_TERMS_VERSION]:
+    'Ich stimme ausdrücklich zu und verlange, dass die Maric Capital GmbH mir die digitalen Inhalte (Lektionen und Aufzeichnungen) vor Ablauf der Widerrufsfrist bereitstellt und mit den Dienstleistungen (Live-Sessions) beginnt. Ich bestätige, dass mein Widerrufsrecht für die digitalen Inhalte mit Beginn der Bereitstellung erlischt, wenn mir die Vertragsbestätigung zur Verfügung gestellt wurde. Ich bestätige außerdem, dass ich mein Widerrufsrecht für die Dienstleistungen bei vollständiger Erbringung der vertraglich geschuldeten Dienstleistung verliere. Widerrufe ich vorher, kann unter den gesetzlichen Voraussetzungen anteiliger Wertersatz für bereits erbrachte Dienstleistungen anfallen.',
 })
+
+// Snapshot der geänderten Abschnitte für Bestätigungen zu früheren Checkout-Sessions.
+const PREVIOUS_AGB_SECTIONS: LegalSection[] = [
+  {
+    heading: '§ 5 Laufzeit und Kündigung – monatliche Mentorings',
+    blocks: [
+      {
+        type: 'bullets',
+        items: [
+          ['keine Mindestlaufzeit'],
+          ['verlängert sich automatisch um je einen Monat'],
+          ['jederzeit kündbar mit Frist von 1 Tag zum Monatsende'],
+          ['Kündigung über den „Mitgliedschaft verwalten“-Button auf der Plattform (führt zum Stripe-Customer-Portal), die Stripe-Customer-Portal-Funktion oder per E-Mail an kontakt@price-action-trader.de'],
+        ],
+      },
+    ],
+  },
+  {
+    heading: '§ 7 Widerrufsrecht und vorzeitiges Erlöschen',
+    blocks: [
+      {
+        type: 'ordered',
+        items: [
+          [
+            'Verbraucher haben ein 14-tägiges Widerrufsrecht (§§ 355 ff. BGB). Die detaillierte Widerrufsbelehrung ist vor Vertragsschluss auf ',
+            { text: 'price-action-trader.de/Widerruf', href: 'https://price-action-trader.de/Widerruf', newTab: true },
+            ' abrufbar und wird per E-Mail nach Kauf zugesandt.',
+          ],
+          [
+            'Vorzeitiges Erlöschen des Widerrufsrechts: Durch Akzeptanz dieser AGB und Abschluss des Checkouts erklären Sie sich ausdrücklich damit einverstanden, dass vor Ablauf der Widerrufsfrist mit der Erbringung der Dienstleistung begonnen wird (sofortiger Zugang zu allen Inhalten, Live-Calls, der Community und dem Mitgliederbereich). Ihnen ist bekannt und Sie bestätigen, dass Sie durch diese ausdrückliche Forderung Ihr Widerrufsrecht bereits mit Beginn der Leistungserbringung vollständig und unwiderruflich verlieren (§ 356 Abs. 5 BGB). Der Anbieter gewährt den vollständigen Zugang unmittelbar nach Zahlungseingang, womit das Widerrufsrecht erlischt. Bei Event-Tickets erlischt es spätestens mit Beginn der Veranstaltung.',
+          ],
+        ],
+      },
+    ],
+  },
+]
+const PREVIOUS_WITHDRAWAL_SECTIONS: LegalSection[] = [
+  {
+    heading: 'Ausübung des Widerrufsrechts',
+    blocks: [
+      {
+        type: 'paragraph',
+        content: [
+          'Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung (z. B. E-Mail oder Brief) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.',
+        ],
+      },
+    ],
+  },
+  {
+    heading: 'Kontakt für Widerruf',
+    blocks: [
+      {
+        type: 'paragraph',
+        content: ['An: Maric Capital GmbH, Karolinenstraße 13, 64342 Seeheim-Jugenheim, ', CONTACT_MAIL_LINK],
+      },
+    ],
+  },
+  {
+    heading: 'Folgen des Widerrufs',
+    blocks: [
+      {
+        type: 'paragraph',
+        content: [
+          'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen unverzüglich und spätestens binnen 14 Tagen ab Erhalt Ihrer Widerrufserklärung zurückzuzahlen.',
+        ],
+      },
+    ],
+  },
+  {
+    heading: 'Vorzeitiges Erlöschen des Widerrufsrechts',
+    blocks: [
+      {
+        type: 'paragraph',
+        content: [
+          'Bei allen monatlichen Mentoring-Programmen (Gruppen-Mentorship und privates 1:1-Mentoring) erlischt Ihr Widerrufsrecht vollständig und endgültig bereits mit Beginn der Leistungserbringung, wenn Sie vor Absenden Ihrer Bestellung ausdrücklich verlangt haben, dass wir vor Ablauf der Widerrufsfrist mit der Ausführung der Dienstleistung beginnen, und gleichzeitig bestätigt haben, dass Ihnen bewusst ist, dass Sie Ihr Widerrufsrecht mit Beginn der Leistungserbringung vollständig verlieren. Siehe auch AGB § 7 für Details.',
+        ],
+      },
+    ],
+  },
+]
+const PREVIOUS_DOCUMENT_VERSION = {
+  stand: 'Januar 2026',
+  version: '2026-01',
+  closing: 'Maric Capital GmbH - Januar 2026',
+}
+
+export function legalDocumentsForCheckout(termsVersion: string | null | undefined) {
+  if (termsVersion !== PREVIOUS_TERMS_VERSION) return { agb: AGB, withdrawal: WIDERRUFSBELEHRUNG }
+  return {
+    agb: {
+      ...AGB,
+      ...PREVIOUS_DOCUMENT_VERSION,
+      sections: AGB.sections.map((section) => PREVIOUS_AGB_SECTIONS.find(({ heading }) => heading === section.heading) ?? section),
+    },
+    withdrawal: {
+      ...WIDERRUFSBELEHRUNG,
+      ...PREVIOUS_DOCUMENT_VERSION,
+      sections: WIDERRUFSBELEHRUNG.sections.map((section) => PREVIOUS_WITHDRAWAL_SECTIONS.find(({ heading }) => heading === section.heading) ?? section),
+    },
+  }
+}
 
 export const EARLY_START_CONSENT_TEXT = EARLY_START_CONSENT_TEXTS[CHECKOUT_TERMS_VERSION]
 

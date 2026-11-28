@@ -78,7 +78,7 @@ export default function HormoziLanding() {
               {
                   title: 'Ist das für Anfänger?',
                   copy:
-                    'Ja. Die Mentorship ist für Anfänger gebaut. Wenn du keinen Mehrwert merkst, kannst du mit 1 Tag Frist zum Monatsende kündigen.',
+                    'Ja. Die Mentorship ist für Anfänger gebaut. Wenn du keinen Mehrwert merkst, kannst du mit 1 Tag Frist zum Ende deines Abrechnungsmonats kündigen.',
                 },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-5 text-left sm:p-6 lg:p-7">

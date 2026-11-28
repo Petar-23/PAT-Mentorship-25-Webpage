@@ -9,7 +9,7 @@ const faqs = [
   {
     id: "item-2",
     question: "Wie funktioniert das monatliche Abonnement?",
-    answer: `Das Programm kostet ${MENTORSHIP_CONFIG.price}€ pro Monat (inkl. MwSt.) und ist mit 1 Tag Frist zum Monatsende kündbar. Dieses flexible Modell ermöglicht es dir, den Wert des Programms monatlich zu evaluieren.`,
+    answer: `Das Programm kostet ${MENTORSHIP_CONFIG.price}€ pro Monat (inkl. MwSt.) und ist mit 1 Tag Frist zum Ende deines Abrechnungsmonats kündbar. Dieses flexible Modell ermöglicht es dir, den Wert des Programms monatlich zu evaluieren.`,
   },
   {
     id: "item-3",
@@ -54,7 +54,7 @@ const faqs = [
   {
     id: "item-11",
     question: "Gibt es eine Rückerstattungspolitik?",
-    answer: "Da wir mit einem monatlichen Abonnement-Modell arbeiten, gibt es keine langfristige Bindung. Du kannst mit 1 Tag Frist zum Monatsende kündigen, wenn das Programm nicht deinen Erwartungen entspricht.",
+    answer: "Da wir mit einem monatlichen Abonnement-Modell arbeiten, gibt es keine langfristige Bindung. Du kannst mit 1 Tag Frist zum Ende deines Abrechnungsmonats kündigen, wenn das Programm nicht deinen Erwartungen entspricht.",
   },
   {
     id: "item-12",

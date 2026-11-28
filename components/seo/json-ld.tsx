@@ -68,7 +68,7 @@ export function JsonLd() {
         name: 'Wie viel kostet das Mentorship?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Das PAT Mentorship kostet ${MENTORSHIP_CONFIG.price} € pro Monat und ist mit 1 Tag Frist zum Monatsende kündbar. Es gibt keine langfristigen Verträge.`,
+          text: `Das PAT Mentorship kostet ${MENTORSHIP_CONFIG.price} € pro Monat und ist mit 1 Tag Frist zum Ende deines Abrechnungsmonats kündbar. Es gibt keine langfristigen Verträge.`,
         },
       },
       {

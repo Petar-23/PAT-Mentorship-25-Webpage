@@ -235,7 +235,7 @@ export default function Hero() {
               
               <p className="hidden lg:block text-lg md:text-xl text-gray-600 leading-relaxed max-w-xl">
                 Ich baue dein Verständnis Schritt für Schritt auf: Theorie, danach Live-Tape-Reading und später echtes Live-Trading.
-                Du zahlst monatlich und kannst zum Monatsende kündigen, wenn der Mehrwert nicht passt.
+                Du zahlst monatlich und kannst zum Ende deines Abrechnungsmonats kündigen, wenn der Mehrwert nicht passt.
               </p>
 
               <p className="text-pretty text-base leading-relaxed text-gray-600 lg:hidden">

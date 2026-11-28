@@ -19,7 +19,7 @@ export const MENTORSHIP_CONFIG = {
   enrollmentPhase: 'active' as MentorshipEnrollmentPhase,
   enrollmentLabel: 'Limitiert auf 100 Plätze • Einstieg jederzeit möglich',
   enrollmentLabelEn: 'Limited to 100 spots • Join anytime',
-  paymentNote: 'Monatlich kündbar mit 1 Tag Frist zum Monatsende. Zugang nach erfolgreicher Freischaltung.',
+  paymentNote: 'Monatlich kündbar mit 1 Tag Frist zum Ende deines Abrechnungsmonats. Zugang nach erfolgreicher Freischaltung.',
 
   // Content
   sessionsPerWeek: '2',
