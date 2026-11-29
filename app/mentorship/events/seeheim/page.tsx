@@ -17,6 +17,10 @@ export default async function SeeheimMeetupPage() {
     nodeEnv: process.env.NODE_ENV, localPreview: process.env.SEEHEIM_MEETUP_PREVIEW,
   })) notFound()
 
+  // The hotel illustration stays out of the public repository and is only rendered after the preview gate.
+  const campusImage = process.env.SEEHEIM_CAMPUS_ILLUSTRATION_WEBP
+  const campusImageSrc = campusImage ? `data:image/webp;base64,${campusImage}` : undefined
+
   const { kurseForSidebar, pagesForSidebar, savedSidebarOrder } = await getSidebarData()
 
   return (
@@ -24,7 +28,7 @@ export default async function SeeheimMeetupPage() {
       <div className="m-desktop-sidebar hidden xl:block">
         <Sidebar kurse={kurseForSidebar} pages={pagesForSidebar} savedSidebarOrder={savedSidebarOrder} isAdmin={isAdmin} />
       </div>
-      <div className="m-page-scroll"><SeeheimMeetupDetails /></div>
+      <div className="m-page-scroll"><SeeheimMeetupDetails campusImageSrc={campusImageSrc} /></div>
     </div>
   )
 }

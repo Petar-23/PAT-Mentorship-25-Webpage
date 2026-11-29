@@ -606,6 +606,14 @@
 .m-meetup-icon svg { width: 23px; height: 23px; }
 .m-meetup-muted, .m-meetup-program p { color: var(--m-muted); font-size: 14px; }
 .m-meetup-hero { margin: 20px 0; padding: clamp(20px, 4vw, 36px); background: var(--m-feature); border-radius: var(--m-radius-feature); }
+.m-meetup-hero:has(.m-meetup-campus) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: center; gap: clamp(20px, 3vw, 32px); }
+.m-meetup-campus { min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--m-border); border-radius: var(--m-radius-surface); background: var(--m-card); }
+.m-meetup-campus img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center; }
+.m-meetup-campus figcaption { padding: 7px 12px; color: var(--m-muted); font-size: 11px; }
+.m-meetup-venue-note { margin-top: 12px; }
+@media (max-width: 900px) {
+  .m-meetup-hero:has(.m-meetup-campus) { grid-template-columns: 1fr; }
+}
 .m-meetup-hero .m-page-intro { margin-top: 8px; }
 .m-meetup-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 20px; }
 .m-meetup-facts dt { font-size: 13px; color: var(--m-muted); }
