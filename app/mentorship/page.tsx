@@ -7,6 +7,8 @@ import { prisma, withPrismaRetry } from '@/lib/prisma'
 import { getMentorshipDashboardData } from '@/lib/mentorship-dashboard'
 import { getMentorshipAccessState } from '@/lib/mentorship-access'
 import { MentorshipHomeContent } from '@/components/mentorship/home-content'
+import { SeeheimMeetupCard } from '@/components/mentorship/seeheim-meetup'
+import { canPreviewSeeheimMeetup } from '@/lib/seeheim-meetup.mjs'
 import { Sidebar } from '@/components/Sidebar'
 import { getIsAdmin } from '@/lib/authz'
 import { auth } from '@clerk/nextjs/server'
@@ -73,6 +75,11 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
   const create = typeof resolvedParams.create === 'string' ? resolvedParams.create : undefined
   const openCreateCourseModal = create === '1' || create === 'true'
 
+  const showMeetup = canPreviewSeeheimMeetup({
+    userId, isAdmin, vercelEnv: process.env.VERCEL_ENV,
+    nodeEnv: process.env.NODE_ENV, localPreview: process.env.SEEHEIM_MEETUP_PREVIEW,
+  })
+
   return (
     <div className="m-workspace">
       <div className="m-desktop-sidebar hidden xl:block">
@@ -81,6 +88,7 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
       </div>
       <div className="m-page-scroll">
         <MentorshipHomeContent {...learning}
+          meetup={showMeetup ? <SeeheimMeetupCard /> : null}
           onboarding={!onboardingExpired && onboardingVideoId ? <div className="mb-6"><OnboardingWelcomeCard
             key={onboardingVideoId} videoId={onboardingVideoId} expiresAtLabel={onboardingExpiryLabel} /></div> : null}
         />
