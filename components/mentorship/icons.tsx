@@ -34,6 +34,13 @@ import { SquaresFour as PhosphorSquaresFour } from '@phosphor-icons/react/dist/s
 import { ListBullets as PhosphorListBullets } from '@phosphor-icons/react/dist/ssr/ListBullets'
 import { CreditCard as PhosphorCreditCard } from '@phosphor-icons/react/dist/ssr/CreditCard'
 import { UserCircle as PhosphorUserCircle } from '@phosphor-icons/react/dist/ssr/UserCircle'
+import { MapPin as PhosphorMapPin } from '@phosphor-icons/react/dist/ssr/MapPin'
+import { Clock as PhosphorClock } from '@phosphor-icons/react/dist/ssr/Clock'
+import { Ticket as PhosphorTicket } from '@phosphor-icons/react/dist/ssr/Ticket'
+import { ForkKnife as PhosphorForkKnife } from '@phosphor-icons/react/dist/ssr/ForkKnife'
+import { Coffee as PhosphorCoffee } from '@phosphor-icons/react/dist/ssr/Coffee'
+import { Car as PhosphorCar } from '@phosphor-icons/react/dist/ssr/Car'
+import { Bed as PhosphorBed } from '@phosphor-icons/react/dist/ssr/Bed'
 
 type IconProps = ComponentPropsWithoutRef<'svg'>
 
@@ -78,3 +85,10 @@ export function SquaresFour(props: IconProps) { return <Icon glyph={PhosphorSqua
 export function ListBullets(props: IconProps) { return <Icon glyph={PhosphorListBullets} {...props} /> }
 export function CreditCard(props: IconProps) { return <Icon glyph={PhosphorCreditCard} {...props} /> }
 export function UserCircle(props: IconProps) { return <Icon glyph={PhosphorUserCircle} {...props} /> }
+export function MapPin(props: IconProps) { return <Icon glyph={PhosphorMapPin} {...props} /> }
+export function Clock(props: IconProps) { return <Icon glyph={PhosphorClock} {...props} /> }
+export function Ticket(props: IconProps) { return <Icon glyph={PhosphorTicket} {...props} /> }
+export function ForkKnife(props: IconProps) { return <Icon glyph={PhosphorForkKnife} {...props} /> }
+export function Coffee(props: IconProps) { return <Icon glyph={PhosphorCoffee} {...props} /> }
+export function Car(props: IconProps) { return <Icon glyph={PhosphorCar} {...props} /> }
+export function Bed(props: IconProps) { return <Icon glyph={PhosphorBed} {...props} /> }
