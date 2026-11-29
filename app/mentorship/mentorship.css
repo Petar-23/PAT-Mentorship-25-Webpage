@@ -614,6 +614,11 @@
 .m-meetup-program, .m-meetup-ticket { padding: 20px; border: 1px solid var(--m-border); border-radius: var(--m-radius-feature); background: var(--m-card); }
 .m-meetup-program section + section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--m-border); }
 .m-meetup-program p, .m-meetup-ticket p + h2 + p { margin-top: 5px; }
+.m-meetup-action { border-radius: var(--m-radius-control); }
+.m-meetup-steps { display: grid; gap: 12px; margin: 12px 0 0; padding-inline-start: 1.45em; list-style: decimal; }
+.m-meetup-steps li::marker { color: var(--m-muted); font-weight: 600; }
+.m-meetup-steps strong { font-weight: 600; }
+.m-meetup-steps li p { margin-top: 2px; }
 .m-meetup-disabled { width: 100%; margin-top: 14px; opacity: .55; cursor: not-allowed; }
 @media (max-width: 639px) {
   .m-meetup-grid { grid-template-columns: 1fr; }
