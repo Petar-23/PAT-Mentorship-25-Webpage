@@ -598,16 +598,16 @@
 .m-admin-popover .text-destructive { color: var(--m-danger); }
 .m-admin-popover .text-destructive:focus { color: var(--m-danger); }
 
-/* Seeheim meetup preview. Light and airy like the hotel's own sketch illustration, with its yellow as the single accent. */
-.m-meetup-banner, .m-meetup-hero, .m-meetup-detail { --mm-yellow: #F7B500; --mm-yellow-ink: #1b1608; }
+/* Seeheim meetup preview. Light and airy like the hotel's own sketch illustration, with the PAT salmon as the single accent. */
+.m-meetup-banner, .m-meetup-hero, .m-meetup-detail { --mm-brand: #DE7461; --mm-brand-ink: #141413; }
 .m-meetup-banner, .m-meetup-hero { position: relative; overflow: hidden; background: var(--m-card); border: 1px solid var(--m-border); border-radius: var(--m-radius-feature); }
 .m-meetup-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--m-muted); font-size: 12px; font-weight: 500; }
-.m-meetup-kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mm-yellow); }
+.m-meetup-kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mm-brand); }
 .m-meetup-preview-pill { margin-left: 4px; padding: 0 8px; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border); color: var(--m-muted); font-size: 11px; line-height: 18px; white-space: nowrap; }
 
 /* Date tile: a small calendar sheet, concentric with its surface. */
 .m-meetup-date { display: grid; justify-items: center; align-content: start; flex: none; width: 60px; height: 68px; border-radius: calc(var(--m-radius-feature) - 4px); background: var(--m-bg); border: 1px solid var(--m-border); color: var(--m-text); overflow: hidden; line-height: 1; }
-.m-meetup-date-month { align-self: stretch; justify-self: stretch; padding: 5px 0 4px; background: var(--mm-yellow); color: var(--mm-yellow-ink); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: center; }
+.m-meetup-date-month { align-self: stretch; justify-self: stretch; padding: 5px 0 4px; background: var(--mm-brand); color: var(--mm-brand-ink); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: center; }
 .m-meetup-date-day { margin-top: 6px; font-family: var(--font-mentorship-serif, Georgia), serif; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .m-meetup-date-weekday { margin-top: 3px; font-size: 9px; font-weight: 600; text-transform: uppercase; color: var(--m-muted); }
 .m-meetup-date[data-size='large'] { width: 76px; height: 86px; }
@@ -669,7 +669,7 @@
 .m-meetup-time { display: grid; align-content: start; padding-top: 1px; color: var(--m-muted); font-size: 12px; line-height: 1.45; font-variant-numeric: tabular-nums; text-align: right; }
 .m-meetup-time strong { color: var(--m-text); font-size: 15px; font-weight: 600; }
 .m-meetup-dot { justify-self: center; width: 11px; height: 11px; margin-top: 6px; border-radius: 50%; background: var(--m-bg); border: 2px solid var(--m-text); }
-.m-meetup-timeline li:first-child .m-meetup-dot { background: var(--mm-yellow); border-color: var(--mm-yellow); }
+.m-meetup-timeline li:first-child .m-meetup-dot { background: var(--mm-brand); border-color: var(--mm-brand); }
 .m-meetup-timeline li[data-optional='true'] .m-meetup-dot { border-style: dashed; border-color: var(--m-muted); }
 .m-meetup-timeline li[data-optional='true'] :is(h3, .m-meetup-time strong) { color: var(--m-muted); }
 .m-meetup-timeline h3 { font-size: 15px; font-weight: 600; line-height: 1.45; }
