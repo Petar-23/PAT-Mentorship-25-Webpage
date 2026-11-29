@@ -79,6 +79,8 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
     userId, isAdmin, vercelEnv: process.env.VERCEL_ENV,
     nodeEnv: process.env.NODE_ENV, localPreview: process.env.SEEHEIM_MEETUP_PREVIEW,
   })
+  // Same private hotel illustration as the event page, only read after the preview gate.
+  const meetupImage = showMeetup ? process.env.SEEHEIM_CAMPUS_ILLUSTRATION_WEBP : undefined
 
   return (
     <div className="m-workspace">
@@ -88,7 +90,7 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
       </div>
       <div className="m-page-scroll">
         <MentorshipHomeContent {...learning}
-          meetup={showMeetup ? <SeeheimMeetupCard /> : null}
+          meetup={showMeetup ? <SeeheimMeetupCard campusImageSrc={meetupImage ? `data:image/webp;base64,${meetupImage}` : undefined} /> : null}
           onboarding={!onboardingExpired && onboardingVideoId ? <div className="mb-6"><OnboardingWelcomeCard
             key={onboardingVideoId} videoId={onboardingVideoId} expiresAtLabel={onboardingExpiryLabel} /></div> : null}
         />
