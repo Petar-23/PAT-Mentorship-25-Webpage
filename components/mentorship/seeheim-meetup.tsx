@@ -29,7 +29,7 @@ export function SeeheimMeetupDetails() {
       <header className="m-meetup-hero">
         <p className="m-eyebrow">Community-Event · Admin-Vorschau</p>
         <h1 className="m-page-title">{SEEHEIM_MEETUP_TITLE}</h1>
-        <p className="m-page-intro">Wir feiern den Abschluss der Mentorship und lernen uns vor Ort kennen. Kein Unterricht, kein Workshop. Einfach Zeit füreinander.</p>
+        <p className="m-page-intro">In Seeheim feiern wir gemeinsam den Abschluss der Mentorship. Lerne die Menschen hinter den Namen persönlich kennen, tausche Erfahrungen aus und stoß mit uns auf die gemeinsame Zeit an.</p>
         <dl className="m-meetup-facts">
           <div><dt>Termin</dt><dd>Noch offen</dd></div>
           <div><dt>Ort</dt><dd>Seeheim · genauer Veranstaltungsort folgt</dd></div>
