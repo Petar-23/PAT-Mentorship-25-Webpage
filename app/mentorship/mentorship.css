@@ -597,3 +597,25 @@
 .m-admin-popover [role='menuitem']:focus { color: var(--m-text); background: var(--m-hover); }
 .m-admin-popover .text-destructive { color: var(--m-danger); }
 .m-admin-popover .text-destructive:focus { color: var(--m-danger); }
+
+/* Seeheim meetup preview, using the member area's own theme tokens. */
+.m-meetup-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding: 18px 20px; border: 1px solid var(--m-border); border-radius: var(--m-radius-feature); background: var(--m-feature); }
+.m-meetup-banner-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.m-meetup-banner h2, .m-meetup-detail h2 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.m-meetup-icon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: var(--m-radius-surface); background: var(--m-card); color: var(--m-text); }
+.m-meetup-icon svg { width: 23px; height: 23px; }
+.m-meetup-muted, .m-meetup-program p { color: var(--m-muted); font-size: 14px; }
+.m-meetup-hero { margin: 20px 0; padding: clamp(20px, 4vw, 36px); background: var(--m-feature); border-radius: var(--m-radius-feature); }
+.m-meetup-hero .m-page-intro { margin-top: 8px; }
+.m-meetup-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 20px; }
+.m-meetup-facts dt { font-size: 13px; color: var(--m-muted); }
+.m-meetup-facts dd { font-weight: 600; }
+.m-meetup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, .55fr); align-items: start; gap: 20px; }
+.m-meetup-program, .m-meetup-ticket { padding: 20px; border: 1px solid var(--m-border); border-radius: var(--m-radius-feature); background: var(--m-card); }
+.m-meetup-program section + section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--m-border); }
+.m-meetup-program p, .m-meetup-ticket p + h2 + p { margin-top: 5px; }
+.m-meetup-disabled { width: 100%; margin-top: 14px; opacity: .55; cursor: not-allowed; }
+@media (max-width: 639px) {
+  .m-meetup-grid { grid-template-columns: 1fr; }
+  .m-meetup-banner .m-primary-link { width: 100%; }
+}
