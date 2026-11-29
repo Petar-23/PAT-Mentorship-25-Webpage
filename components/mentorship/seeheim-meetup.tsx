@@ -37,16 +37,19 @@ export function SeeheimMeetupDetails() {
       </header>
       <div className="m-meetup-grid">
         <div className="m-meetup-program" aria-label="Eventdetails">
-          <section>
-            <h2>So läuft der Abend ab</h2>
-            <ol className="m-meetup-steps">
-              <li><strong>Ankommen &amp; Hallo sagen</strong><p>In Ruhe ankommen und die Menschen hinter den Namen kennenlernen.</p></li>
-              <li><strong>Gemeinsam auf den Abschluss anstoßen</strong><p>Ein kurzer gemeinsamer Moment, um die Mentorship zu feiern.</p></li>
-              <li><strong>Den Abend ausklingen lassen</strong><p>Zeit für Gespräche und Austausch, ganz ohne festes Programm.</p></li>
+          <section aria-labelledby="seeheim-timetable">
+            <h2 id="seeheim-timetable">Tagesablauf</h2>
+            <p>Vorläufige Uhrzeiten. Es bleibt genug Zeit zum Kennenlernen und für Gespräche.</p>
+            <ol className="m-meetup-steps" role="list">
+              <li><span>9:30–10:00</span><div><strong>Entspannt ankommen</strong><p>Hallo sagen und sich in Ruhe kennenlernen.</p></div></li>
+              <li><span>10:00–12:30</span><div><strong>Vormittag zusammen</strong><p>Kurz begrüßen, gemeinsam den Abschluss feiern und ins Gespräch kommen.</p></div></li>
+              <li><span>12:30–13:30</span><div><strong>Mittagessen</strong></div></li>
+              <li><span>13:30–ca. 16:30</span><div><strong>Nachmittag zusammen</strong><p>Zeit für offenen Austausch und einen gemeinsamen Ausklang.</p></div></li>
+              <li><span>Abends · optional</span><div><strong>Abendessen</strong><p>Wer möchte, bleibt zum Essen und bucht selbst. Nicht im Ticket enthalten.</p></div></li>
             </ol>
           </section>
-          <section><h2>Im Ticket enthalten</h2><p>Welche Leistungen im Ticket enthalten sind, steht noch nicht fest.</p></section>
-          <section><h2>Übernachtung</h2><p>Ob und wie du ein Hotelzimmer separat buchen kannst, klären wir mit dem Veranstaltungsort.</p></section>
+          <section><h2>Im Ticket enthalten</h2><p>Die Leistungen für den Tag bestätigen wir noch. Abendessen und Übernachtung sind nicht im Ticket enthalten.</p></section>
+          <section><h2>Übernachtung</h2><p>Wenn du übernachten möchtest, buchst du dein Zimmer separat und auf eigene Rechnung.</p></section>
         </div>
         <section className="m-meetup-ticket" aria-labelledby="seeheim-ticket-title">
           <p className="m-eyebrow">Einmaliges Ticket · Kein Abo</p>

@@ -615,8 +615,10 @@
 .m-meetup-program section + section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--m-border); }
 .m-meetup-program p, .m-meetup-ticket p + h2 + p { margin-top: 5px; }
 .m-meetup-action { border-radius: var(--m-radius-control); }
-.m-meetup-steps { display: grid; gap: 12px; margin: 12px 0 0; padding-inline-start: 1.45em; list-style: decimal; }
-.m-meetup-steps li::marker { color: var(--m-muted); font-weight: 600; }
+.m-meetup-steps { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.m-meetup-steps li { display: grid; grid-template-columns: minmax(105px, 130px) minmax(0, 1fr); gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--m-border); }
+.m-meetup-steps li > span { color: var(--m-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 390px) { .m-meetup-steps li { grid-template-columns: 1fr; gap: 0; } }
 .m-meetup-steps strong { font-weight: 600; }
 .m-meetup-steps li p { margin-top: 2px; }
 .m-meetup-disabled { width: 100%; margin-top: 14px; opacity: .55; cursor: not-allowed; }
