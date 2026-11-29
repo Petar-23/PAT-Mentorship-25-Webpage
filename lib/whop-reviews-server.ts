@@ -1,15 +1,12 @@
 import 'server-only'
 
-/**
- * Whop-Bewertungen serverseitig laden. Gemeinsame Grundlage für die API-Route /api/whop/reviews
- * und für Seiten, die die Zahl beim Rendern brauchen (Landingpage /lp-v3).
- */
-
 export const WHOP_API_TIMEOUT_MS = 8_000
+const WHOP_REVIEWS_URL = 'https://api.whop.com/api/v1/reviews'
+const MAX_PAGES = 20
 
 export type NormalizedWhopReview = {
   id: string
-  rating: number | null
+  rating: number
   title: string | null
   body: string
   author: string
@@ -17,320 +14,140 @@ export type NormalizedWhopReview = {
   source: 'whop'
 }
 
-function asNonEmptyString(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : null
+type Scope = { key: 'account_id' | 'product_id'; id: string }
+type FetchResult =
+  | { ok: true; reviews: NormalizedWhopReview[] }
+  | { ok: false; reason: 'upstream' | 'timeout' | 'incomplete' }
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null
 }
 
-function isAbortError(error: unknown) {
-  return error instanceof Error && error.name === 'AbortError'
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' ? value.trim() || null : null
 }
 
-function asNumber(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (typeof value === 'string') {
-    const parsed = Number.parseFloat(value)
-    return Number.isFinite(parsed) ? parsed : null
-  }
-  return null
-}
-
-function asIsoString(value: unknown): string | null {
-  if (typeof value === 'string') {
-    const trimmed = value.trim()
-    return trimmed.length > 0 ? trimmed : null
+function normalizeReview(item: Record<string, unknown>): NormalizedWhopReview | null {
+  const id = nonEmpty(item.id)
+  const rating = item.stars
+  if (!id || typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return null
   }
 
-  // Common pattern: unix seconds or ms timestamps
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    const ms = value > 1e12 ? value : value * 1000
-    const d = new Date(ms)
-    return Number.isNaN(d.getTime()) ? null : d.toISOString()
-  }
-
-  return null
-}
-
-export function normalizeReview(item: any): NormalizedWhopReview | null {
-  const id =
-    asNonEmptyString(item?.id) ||
-    asNonEmptyString(item?.review_id) ||
-    asNonEmptyString(item?.reviewId) ||
-    null
-
-  const rating =
-    asNumber(item?.rating) ??
-    asNumber(item?.stars) ??
-    asNumber(item?.star_rating) ??
-    asNumber(item?.starRating) ??
-    null
-
-  const title =
-    asNonEmptyString(item?.title) ||
-    asNonEmptyString(item?.headline) ||
-    asNonEmptyString(item?.summary) ||
-    null
-
-  const body =
-    asNonEmptyString(item?.body) ||
-    asNonEmptyString(item?.description) ||
-    asNonEmptyString(item?.comment) ||
-    asNonEmptyString(item?.content) ||
-    asNonEmptyString(item?.text) ||
-    asNonEmptyString(item?.review) ||
-    asNonEmptyString(item?.review_text) ||
-    asNonEmptyString(item?.reviewText) ||
-    asNonEmptyString(item?.message) ||
-    ''
-
-  const userFirst =
-    asNonEmptyString(item?.user?.first_name) ||
-    asNonEmptyString(item?.user?.firstName) ||
-    null
-  const userLast =
-    asNonEmptyString(item?.user?.last_name) ||
-    asNonEmptyString(item?.user?.lastName) ||
-    null
-  const userNameFromParts = userFirst && userLast ? `${userFirst} ${userLast}` : userFirst || userLast || null
-
-  const author =
-    asNonEmptyString(item?.author?.name) ||
-    asNonEmptyString(item?.author?.full_name) ||
-    asNonEmptyString(item?.author?.fullName) ||
-    asNonEmptyString(item?.user?.name) ||
-    asNonEmptyString(item?.user?.full_name) ||
-    asNonEmptyString(item?.user?.fullName) ||
-    asNonEmptyString(item?.user?.display_name) ||
-    asNonEmptyString(item?.user?.displayName) ||
-    userNameFromParts ||
-    asNonEmptyString(item?.reviewer?.name) ||
-    asNonEmptyString(item?.reviewer?.full_name) ||
-    asNonEmptyString(item?.reviewer?.fullName) ||
-    asNonEmptyString(item?.reviewer?.display_name) ||
-    asNonEmptyString(item?.reviewer?.displayName) ||
-    asNonEmptyString(item?.member?.name) ||
-    asNonEmptyString(item?.member?.display_name) ||
-    asNonEmptyString(item?.member?.displayName) ||
-    asNonEmptyString(item?.buyer?.name) ||
-    asNonEmptyString(item?.buyer?.display_name) ||
-    asNonEmptyString(item?.buyer?.displayName) ||
-    asNonEmptyString(item?.customer?.name) ||
-    asNonEmptyString(item?.name) ||
-    asNonEmptyString(item?.username) ||
-    asNonEmptyString(item?.user?.username) ||
-    asNonEmptyString(item?.display_name) ||
-    asNonEmptyString(item?.displayName) ||
-    'Whop Kunde'
-
-  const createdAt =
-    asIsoString(item?.created_at) ||
-    asIsoString(item?.createdAt) ||
-    asIsoString(item?.created) ||
-    null
-
-  if (!id) return null
-
+  const user = record(item.user)
   return {
     id,
     rating,
-    title,
-    body,
-    author,
-    createdAt,
+    title: nonEmpty(item.title),
+    body: nonEmpty(item.description) ?? '',
+    author: nonEmpty(user?.name) ?? nonEmpty(user?.username) ?? 'Whop Kunde',
+    createdAt: nonEmpty(item.created_at),
     source: 'whop',
   }
 }
 
-export type WhopFetchError = { status?: number; message: string; body?: string }
-export type WhopEndpointMeta = { endpoint: string; count: number; pagesFetched: number; error?: string }
-
-export type WhopReviewsFetchResult = {
-  /** Bestes Ergebnis über alle Endpunkte, null wenn keiner Bewertungen geliefert hat. */
-  best: { endpoint: string; collected: NormalizedWhopReview[]; pagesFetched: number } | null
-  lastError: WhopFetchError | null
-  tried: WhopEndpointMeta[]
-  productId: string | null
-  offerId: string | null
-  storeId: string | null
-}
-
-/** Liest die Whop-Konfiguration aus der Umgebung. Ohne WHOP_API_KEY gibt es nichts zu laden. */
 export function getWhopApiConfig() {
-  return {
-    apiKey: process.env.WHOP_API_KEY || null,
-    productId: process.env.WHOP_PRODUCT_ID || null,
-    offerId: process.env.WHOP_OFFER_ID || null,
-    storeId: process.env.WHOP_STORE_ID || null,
+  const apiKey = nonEmpty(process.env.WHOP_API_KEY)
+  const account = nonEmpty(process.env.WHOP_ACCOUNT_ID)
+  const store = nonEmpty(process.env.WHOP_STORE_ID)
+  const product = nonEmpty(process.env.WHOP_PRODUCT_ID)
+  let scope: Scope | null = null
+
+  // Preserve the old store-wide preference when the store ID is a v1 account ID.
+  // Never let a missing filter silently select the token owner's reviews.
+  if (account) {
+    if (account.startsWith('biz_')) scope = { key: 'account_id', id: account }
+  } else if (store?.startsWith('biz_')) {
+    scope = { key: 'account_id', id: store }
+  } else if (product?.startsWith('prod_')) {
+    scope = { key: 'product_id', id: product }
   }
+  return { apiKey, scope }
 }
 
-/**
- * Holt Bewertungen seitenweise von der Whop-API (v2), dedupliziert nach ID, höchstens `limit` Stück.
- * `revalidate` steuert den Daten-Cache von Next für die einzelnen Anfragen.
- */
+/** Omit limit for a complete public summary. Never return a partial summary as a success. */
 export async function fetchWhopReviews({
-  apiKey,
-  productId,
-  offerId,
-  storeId,
-  limit,
-  per,
-  revalidate,
+  apiKey, scope, limit, per, revalidate,
 }: {
   apiKey: string
-  productId: string | null
-  offerId: string | null
-  storeId: string | null
-  limit: number
+  scope: Scope
+  limit?: number
   per: number
   revalidate: number
-}): Promise<WhopReviewsFetchResult> {
-  const maxPages = 20
-  // Whop Reviews API: v2 is the stable endpoint. v5 returns 404 (siehe Debug).
-  const candidateEndpoints = ['https://api.whop.com/api/v2/reviews']
+}): Promise<FetchResult> {
+  const reviews = new Map<string, NormalizedWhopReview>()
+  const cursors = new Set<string>()
+  const signal = AbortSignal.timeout(WHOP_API_TIMEOUT_MS)
+  let after: string | null = null
+  let expectedTotal: number | null = null
 
-  let lastError: WhopFetchError | null = null
-  let best: { endpoint: string; collected: NormalizedWhopReview[]; pagesFetched: number } | null = null
-  const debugMeta: WhopEndpointMeta[] = []
+  try {
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const url = new URL(WHOP_REVIEWS_URL)
+      url.searchParams.set(scope.key, scope.id)
+      url.searchParams.set('first', String(per))
+      if (after) url.searchParams.set('after', after)
+      else if (limit === undefined) url.searchParams.set('include_total_count', 'true')
 
-  for (const endpoint of candidateEndpoints) {
-    const collected: NormalizedWhopReview[] = []
-    const seen = new Set<string>()
-    let page = 1
-    let endpointError: string | null = null
+      const options: RequestInit & { next: { revalidate: number } } = {
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+        next: { revalidate },
+        signal,
+      }
+      const response = await fetch(url, options)
+      if (!response.ok) return { ok: false, reason: 'upstream' }
 
-    for (; page <= maxPages && collected.length < limit; page++) {
-      const url = new URL(endpoint)
-      // Wichtig: Whop zeigt auf der Store/Product-Page oft STORE-weite Review-Zahlen
-      // (z.B. publishedReviewsCount), die Reviews stammen dann aus mehreren Access-Passes.
-      // Wenn WHOP_STORE_ID gesetzt ist, holen wir daher STORE-weit und ignorieren Product/Offer Filter.
-      if (storeId) {
-        // API-Param-Namen variieren je nach Whop-Version – wir setzen mehrere Aliase.
-        url.searchParams.set('store_id', storeId)
-        url.searchParams.set('company_id', storeId)
-        url.searchParams.set('business_id', storeId)
-      } else if (offerId) {
-        url.searchParams.set('offer_id', offerId)
-      } else if (productId) {
-        url.searchParams.set('product_id', productId)
+      const body = record(await response.json())
+      const info = record(body?.page_info)
+      if (!Array.isArray(body?.data) || !info || typeof info.has_next_page !== 'boolean') {
+        return { ok: false, reason: 'incomplete' }
+      }
+      const total = info.total_count
+      if (page === 0 && limit === undefined && info.total_count_capped === false &&
+          typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) {
+        expectedTotal = total
       }
 
-      // Whop list endpoints typically paginate via `page` + `per` (max 50).
-      url.searchParams.set('page', String(page))
-      url.searchParams.set('per', String(per))
-      // Some APIs use `page_size` instead of `per`.
-      url.searchParams.set('page_size', String(per))
-
-      // Some versions may also accept `limit` – keep it in sync.
-      url.searchParams.set('limit', String(per))
-
-      let items: unknown[] = []
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), WHOP_API_TIMEOUT_MS)
-
-      try {
-        const res = await fetch(url.toString(), {
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            Accept: 'application/json',
-          },
-          next: { revalidate },
-          signal: controller.signal,
-        })
-
-        if (!res.ok) {
-          const body = await res.text().catch(() => '')
-          lastError = { status: res.status, message: `Whop API Fehler (${res.status})`, body }
-          endpointError = `${lastError.message}: ${body || res.statusText}`.trim()
-          break
+      for (const value of body.data) {
+        const item = record(value)
+        if (!item) return { ok: false, reason: 'incomplete' }
+        if (item.status !== 'published') continue
+        const review = normalizeReview(item)
+        if (!review) return { ok: false, reason: 'incomplete' }
+        if (!reviews.has(review.id)) reviews.set(review.id, review)
+        if (limit !== undefined && reviews.size >= limit) {
+          return { ok: true, reviews: [...reviews.values()] }
         }
+      }
 
-        const json = await res.json()
-
-        items = Array.isArray(json)
-          ? json
-          : Array.isArray((json as any)?.data)
-            ? (json as any).data
-            : Array.isArray((json as any)?.reviews)
-              ? (json as any).reviews
-              : []
-      } catch (error) {
-        const message = isAbortError(error)
-          ? `Whop API Timeout nach ${WHOP_API_TIMEOUT_MS}ms`
-          : error instanceof Error
-            ? error.message
-            : 'Whop API Request fehlgeschlagen'
-        lastError = {
-          status: isAbortError(error) ? 504 : undefined,
-          message,
+      if (!info.has_next_page) {
+        if (expectedTotal !== null && reviews.size !== expectedTotal) {
+          return { ok: false, reason: 'incomplete' }
         }
-        endpointError = message
-        break
-      } finally {
-        clearTimeout(timeout)
+        return { ok: true, reviews: [...reviews.values()] }
       }
-
-      if (items.length === 0) break
-
-      let added = 0
-      for (const item of items) {
-        const normalized = normalizeReview(item)
-        if (!normalized) continue
-        if (seen.has(normalized.id)) continue
-        seen.add(normalized.id)
-        collected.push(normalized)
-        added++
-        if (collected.length >= limit) break
-      }
-
-      // Stop if pagination doesn't move forward (safety against infinite loops)
-      if (added === 0) break
+      after = nonEmpty(info.end_cursor)
+      if (!after || cursors.has(after)) return { ok: false, reason: 'incomplete' }
+      cursors.add(after)
     }
-
-    const pagesFetched = Math.max(1, page - 1)
-    debugMeta.push({
-      endpoint,
-      count: collected.length,
-      pagesFetched,
-      ...(endpointError ? { error: endpointError } : {}),
-    })
-
-    if (!best || collected.length > best.collected.length) {
-      best = { endpoint, collected, pagesFetched }
-    }
+    return { ok: false, reason: 'incomplete' }
+  } catch {
+    return { ok: false, reason: signal.aborted ? 'timeout' : 'upstream' }
   }
-
-  return { best, lastError, tried: debugMeta, productId, offerId, storeId }
 }
 
 export type WhopReviewSummary = { count: number; average: number }
 
-/**
- * Anzahl und Durchschnitt der Whop-Bewertungen für serverseitiges Rendern (gleiche Zählweise wie die API-Route:
- * höchstens 200, nach ID dedupliziert). null, wenn Whop nicht konfiguriert oder nicht erreichbar ist.
- */
-export async function getWhopReviewSummary({ revalidate }: { revalidate: number }): Promise<WhopReviewSummary | null> {
-  try {
-    const { apiKey, productId, offerId, storeId } = getWhopApiConfig()
-    if (!apiKey) return null
-    const { best } = await fetchWhopReviews({ apiKey, productId, offerId, storeId, limit: 200, per: 50, revalidate })
-    if (!best || best.collected.length === 0) return null
-    return { count: best.collected.length, average: averageRating(best.collected) }
-  } catch {
-    return null
-  }
+export function averageRating(reviews: NormalizedWhopReview[]) {
+  return reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0
 }
 
-export function averageRating(reviews: NormalizedWhopReview[]) {
-  const ratingValues = reviews
-    .map((review) =>
-      typeof review.rating === 'number' && Number.isFinite(review.rating)
-        ? review.rating
-        : null
-    )
-    .filter((rating): rating is number => rating != null)
-  return ratingValues.length > 0
-    ? ratingValues.reduce((sum, rating) => sum + rating, 0) / ratingValues.length
-    : 5
+export async function getWhopReviewSummary({ revalidate }: { revalidate: number }): Promise<WhopReviewSummary | null> {
+  const { apiKey, scope } = getWhopApiConfig()
+  if (!apiKey || !scope) return null
+  const result = await fetchWhopReviews({ apiKey, scope, per: 50, revalidate })
+  if (!result.ok) return null
+  return { count: result.reviews.length, average: averageRating(result.reviews) }
 }
