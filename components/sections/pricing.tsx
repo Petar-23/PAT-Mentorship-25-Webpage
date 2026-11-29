@@ -48,7 +48,7 @@ export default function Pricing() {
             <div className="bg-blue-50/50 border-l-4 border-blue-500 p-6 rounded-r-lg">
               <p className="text-gray-700 leading-relaxed italic">
                 Kein 3.000€ Kurs den du im Voraus bezahlst und danach bist du auf dich alleine gestellt. 
-                Du zahlst monatlich — wenn ich als Mentor nicht liefere, kannst du zum Monatsende gehen.
+                Du zahlst monatlich — wenn ich als Mentor nicht liefere, kannst du zum Ende deines Abrechnungsmonats gehen.
                 Das Risiko liegt bei mir.
               </p>
             </div>

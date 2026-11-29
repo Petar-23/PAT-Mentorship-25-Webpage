@@ -150,7 +150,7 @@ export default function FinalCTA() {
                         {
                             icon: <Clock className="h-8 w-8 text-purple-400 mb-4" />,
                             title: "Flexibler Einstieg",
-                            description: "Der laufende Jahrgang ist offen und mit 1 Tag Frist zum Monatsende kündbar.",
+                            description: "Der laufende Jahrgang ist offen und mit 1 Tag Frist zum Ende deines Abrechnungsmonats kündbar.",
                             glowColor: "#A78BFA" // purple-400
                         },
                         {

@@ -72,7 +72,7 @@ const comparisonData: { categories: Category[] } = {
         },
         {
           name: "Kündigungsbedingungen",
-          us: "1 Tag Frist zum Monatsende",
+          us: "1 Tag Frist zum Ende deines Abrechnungsmonats",
           others: "Keine Kündigung",
           highlight: true,
           description: "Flexible Bindung vs. feste Vertragslaufzeit"

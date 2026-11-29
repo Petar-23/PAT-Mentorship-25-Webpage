@@ -33,7 +33,7 @@ export function Preis() {
             {CTA_LABEL} <span className="arr" aria-hidden="true">→</span>
           </a>
           <p className="fine">
-            Kündigung mit einem Tag Frist zum Monatsende.
+            Kündigung mit einem Tag Frist zum Ende deines Abrechnungsmonats. Dein erster Abrechnungsmonat beginnt am Buchungstag.
             <br />
             Keine Signale, keine Gewinnversprechen.
           </p>

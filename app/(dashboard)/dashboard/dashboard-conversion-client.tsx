@@ -271,7 +271,7 @@ export default function DashboardConversionClient({
                 <span className="ml-2 text-lg text-gray-500 sm:text-xl">/Monat</span>
               </div>
               <p className="mt-2 text-sm font-medium text-gray-600">
-                inkl. gesetzl. MwSt. · monatlich kündbar mit 1 Tag Frist zum Monatsende
+                inkl. gesetzl. MwSt. · monatlich kündbar mit 1 Tag Frist zum Ende deines Abrechnungsmonats
               </p>
               <p className="mt-1 text-sm font-medium text-emerald-700">
                 {MENTORSHIP_IS_UPCOMING
@@ -373,7 +373,7 @@ export default function DashboardConversionClient({
             </CardHeader>
             <CardContent>
               <p className="text-sm text-gray-600">
-                Zahle monatlich und kündige mit 1 Tag Frist zum Monatsende, wenn das Mentorship nicht mehr zu dir passt.
+                Zahle monatlich und kündige mit 1 Tag Frist zum Ende deines Abrechnungsmonats, wenn das Mentorship nicht mehr zu dir passt.
                 Bis zum Ende der bezahlten Periode bleibt dein Zugang erhalten.
               </p>
             </CardContent>

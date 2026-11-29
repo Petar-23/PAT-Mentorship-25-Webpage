@@ -6,11 +6,10 @@
 // Muster-Widerrufsformular, Wortlaut und Zeitpunkt der Sofortstart-Zustimmung).
 
 import {
-  AGB,
   MENTORSHIP_OFFER,
   PROVIDER,
-  WIDERRUFSBELEHRUNG,
   earlyStartConsentText,
+  legalDocumentsForCheckout,
   legalDocumentToText,
   legalInlineParts,
   type LegalBlock,
@@ -147,6 +146,7 @@ export function buildPurchaseConfirmationMail(input: ConfirmationMailInput): Mai
   const access = accessParagraphs(input)
   const rights = rightsParagraphs(input)
   const consent = consentParagraphs(input)
+  const { agb, withdrawal } = legalDocumentsForCheckout(input.termsVersion)
 
   const text = [
     greeting,
@@ -168,10 +168,10 @@ export function buildPurchaseConfirmationMail(input: ConfirmationMailInput): Mai
     ...consent.details,
     '',
     '----------------------------------------',
-    legalDocumentToText(WIDERRUFSBELEHRUNG),
+    legalDocumentToText(withdrawal),
     '',
     '----------------------------------------',
-    legalDocumentToText(AGB),
+    legalDocumentToText(agb),
     '',
     '----------------------------------------',
     `Fragen? Antworte einfach auf diese E-Mail oder schreib an ${PROVIDER.email}.`,
@@ -199,9 +199,9 @@ export function buildPurchaseConfirmationMail(input: ConfirmationMailInput): Mai
         : '',
       ...consent.details.map((line) => p(escapeHtml(line), 'margin:0 0 4px;color:#475569')),
       hr(),
-      documentHtml(WIDERRUFSBELEHRUNG),
+      documentHtml(withdrawal),
       hr(),
-      documentHtml(AGB),
+      documentHtml(agb),
       hr(),
       p(`Fragen? Antworte einfach auf diese E-Mail oder schreib an <a href="mailto:${PROVIDER.email}">${PROVIDER.email}</a>.`),
       p([PROVIDER.name, PROVIDER.street, PROVIDER.city].map(escapeHtml).join('<br>'), 'margin:0;color:#64748b;font-size:13px'),

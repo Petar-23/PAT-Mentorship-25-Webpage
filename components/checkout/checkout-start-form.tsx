@@ -15,10 +15,12 @@ const LINK_CLASS = 'text-blue-700 underline underline-offset-2 hover:text-blue-9
 export function CheckoutStartForm({
   src,
   consentText,
+  termsVersion,
   consentError,
 }: {
   src: string
   consentText: string
+  termsVersion: string
   consentError: string | null
 }) {
   const [submitting, setSubmitting] = useState(false)
@@ -44,6 +46,7 @@ export function CheckoutStartForm({
   return (
     <form action="/api/checkout/start" method="post" onSubmit={onSubmit} className="space-y-5">
       <input type="hidden" name="src" value={src} />
+      <input type="hidden" name="terms_version" value={termsVersion} />
 
       <div
         className={

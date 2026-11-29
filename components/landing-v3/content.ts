@@ -113,7 +113,7 @@ export const OFFER_FEATURES = [
 export const FAQ = [
   {
     q: 'Wie funktioniert das Abo?',
-    a: `Die Mentorship kostet ${MENTORSHIP_CONFIG.price} € pro Monat inklusive MwSt. und ist mit einem Tag Frist zum Monatsende kündbar. Nach der Kündigung behältst du den Zugang bis zum Ende der bezahlten Periode.`,
+    a: `Die Mentorship kostet ${MENTORSHIP_CONFIG.price} € pro Monat inklusive MwSt. und ist mit einem Tag Frist zum Ende deines Abrechnungsmonats kündbar. Dein erster Abrechnungsmonat beginnt am Buchungstag. Buchst du zum Beispiel am 28. Juli, ist die nächste reguläre Abrechnung am 28. August. Nach einer ordentlichen Kündigung behältst du den Zugang bis zum Ende des bezahlten Zeitraums.`,
   },
   {
     q: 'Welche Erfahrung brauche ich?',
