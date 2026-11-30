@@ -1,10 +1,10 @@
 // app/api/videos/route.ts
 
+import { getMentorshipContentAccess, videoCutoffWhere } from '@/lib/mentorship-access'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { hasActiveSubscription } from '@/lib/stripe'
-import { getIsAdmin, requireAdminApiAccess } from '@/lib/authz'
+import { requireAdminApiAccess } from '@/lib/authz'
 
 export async function POST(request: Request) {
 
@@ -73,13 +73,14 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const allowed = (await hasActiveSubscription(userId)) || (await getIsAdmin(userId, sessionClaims))
+  const { allowed, contentCutoff } = await getMentorshipContentAccess(userId, sessionClaims)
 
   if (!allowed) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   const videos = await prisma.video.findMany({
+    where: videoCutoffWhere(contentCutoff),
     select: {
       id: true,
       title: true,

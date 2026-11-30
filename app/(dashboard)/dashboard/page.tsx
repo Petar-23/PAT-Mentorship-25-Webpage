@@ -9,6 +9,7 @@ import {
   getFirstNameFromSessionClaims,
 } from '@/lib/clerk-claims'
 import { isMentorshipAccessOverrideEmail } from '@/lib/mentorship-access-overrides'
+import { getLifetimeAccess } from '@/lib/mentorship-lifetime-access'
 import DashboardConversionClient from './dashboard-conversion-client'
 import DashboardMemberClient from './dashboard-member-client'
 
@@ -151,10 +152,18 @@ export default async function DashboardPage({
           ? 'ended'
           : null
 
+    // Ex-Mitglied mit 12 bezahlten Monaten: Inhalte bleiben (lib/mentorship-lifetime-rule.mjs).
+    const lifetime = previousSubscription === 'ended' ? await getLifetimeAccess(userId) : null
+
     return (
       <DashboardConversionClient
         firstName={firstName}
         previousSubscription={previousSubscription}
+        lifetimeAccess={
+          lifetime
+            ? { contentCutoff: lifetime.contentCutoff?.toISOString() ?? null, cohort: lifetime.cohort }
+            : null
+        }
         viewFlags={{
           showCheckoutSuccess: checkForRecentCheckout,
           showCheckoutCanceled,

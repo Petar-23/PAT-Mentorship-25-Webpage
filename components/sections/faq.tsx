@@ -24,7 +24,7 @@ const faqs = [
   {
     id: "item-5",
     question: "Was passiert, wenn ich mein Abonnement kündige?",
-    answer: "Du behältst den Zugang bis zum Ende deiner bezahlten Periode. Danach endet der Zugriff auf den Mentorship-Bereich, die Community und die Aufzeichnungen.",
+    answer: "Du behältst den Zugang bis zum Ende deiner bezahlten Periode. Danach enden Live-Sessions und Community. Warst du insgesamt 12 Monate dabei, bleibt dir der Content deines Mentorship-Jahrgangs (Lektionen und Aufzeichnungen) dauerhaft. Sonst endet auch der Zugriff auf den Mentorship-Bereich.",
   },
   {
     id: "item-6",

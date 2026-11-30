@@ -6,6 +6,8 @@ import { getIsAdmin } from '@/lib/authz'
 import { auth } from '@clerk/nextjs/server'
 import { getSidebarData } from '@/lib/sidebar-data'
 import { hasLearningMaterial } from '@/lib/mentorship-learning'
+import { getMentorshipAccessState } from '@/lib/mentorship-access'
+import { isWithinContentCutoff } from '@/lib/mentorship-lifetime-rule.mjs'
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 
@@ -50,6 +52,7 @@ export default async function MentorshipModulPage({
               pdfUrl: true,
               duration: true,
               order: true,
+              createdAt: true,
               updatedAt: true,
             },
           },
@@ -71,17 +74,34 @@ export default async function MentorshipModulPage({
         })
       : Promise.resolve([])
   )
-  const [resolvedParams, { kurseForSidebar, pagesForSidebar, savedSidebarOrder }, modul, isAdmin, watchedProgressRows] =
+  const accessPromise = userId ? getMentorshipAccessState(userId, sessionClaims) : Promise.resolve(null)
+  const [resolvedParams, { kurseForSidebar, pagesForSidebar, savedSidebarOrder }, rawModul, isAdmin, watchedProgressRows, access] =
     await Promise.all([
       searchParamsPromise,
       sidebarDataPromise,
       modulPromise,
       isAdminPromise,
       watchedProgressRowsPromise,
+      accessPromise,
     ])
   const requestedVideoId = typeof resolvedParams.video === 'string' ? resolvedParams.video : undefined
 
-  if (!modul) notFound()
+  if (!rawModul) notFound()
+
+  // Dauerhafter Zugang nach 12 Monaten: nur Videos bis zum Cutoff (lib/mentorship-lifetime-rule.mjs).
+  const contentCutoff = access?.contentCutoff ?? null
+  const modul = contentCutoff
+    ? {
+        ...rawModul,
+        chapters: rawModul.chapters
+          .map((chapter) => ({
+            ...chapter,
+            videos: chapter.videos.filter((video) => isWithinContentCutoff(video.createdAt, contentCutoff)),
+          }))
+          .filter((chapter) => chapter.videos.length > 0),
+      }
+    : rawModul
+  if (contentCutoff && modul.chapters.length === 0) notFound()
 
   const allVideos = modul.chapters.flatMap((ch) => ch.videos)
   const defaultInitialVideoId =

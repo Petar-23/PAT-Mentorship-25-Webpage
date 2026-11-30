@@ -37,10 +37,29 @@ async function getLearningCourse(id: string) {
   }), { label: 'Load learning course' })
 }
 
+type LearningCourse = Awaited<ReturnType<typeof getLearningCourse>>
+
+function withinCutoff(course: LearningCourse, contentCutoff: Date | null): LearningCourse {
+  if (!course || !contentCutoff) return course
+  const limit = contentCutoff.getTime()
+  return {
+    ...course,
+    modules: course.modules.map(module => ({
+      ...module,
+      chapters: module.chapters.map(chapter => ({
+        ...chapter,
+        videos: chapter.videos.filter(video => video.createdAt.getTime() <= limit),
+      })),
+    })),
+  }
+}
+
 export async function getMentorshipDashboardData(
   userId: string | null,
   courses: SidebarKurs[],
   savedOrder: string[] | null,
+  // Dauerhafter Zugang nach 12 Monaten: nur Inhalte bis zum Cutoff (lib/mentorship-lifetime-rule.mjs).
+  contentCutoff: Date | null = null,
 ): Promise<{ courses: CourseLearningProgress[]; continueLearning: LearningTarget | null; newContent: NewLearningContent[] }> {
   if (!courses.length) return { courses: [], continueLearning: null, newContent: [] }
 
@@ -48,7 +67,10 @@ export async function getMentorshipDashboardData(
   const [chapters, watched, lastOpened, recent] = await withPrismaRetry(() => Promise.all([
     prisma.chapter.findMany({
       where: { module: { playlistId: { in: courseIds } } },
-      select: { module: { select: { playlistId: true } }, _count: { select: { videos: true } } },
+      select: {
+        module: { select: { playlistId: true } },
+        _count: { select: { videos: contentCutoff ? { where: { createdAt: { lte: contentCutoff } } } : true } },
+      },
     }),
     userId ? prisma.videoProgress.findMany({
       where: { userId, watched: true, video: { chapter: { module: { playlistId: { in: courseIds } } } } },
@@ -59,6 +81,7 @@ export async function getMentorshipDashboardData(
     prisma.video.findMany({
       where: {
         chapter: { module: { playlistId: { in: courseIds } } },
+        ...(contentCutoff ? { createdAt: { lte: contentCutoff } } : {}),
         OR: [
           { AND: [{ bunnyGuid: { not: null } }, { bunnyGuid: { not: '' } }] },
           { AND: [{ pdfUrl: { not: null } }, { pdfUrl: { not: '' } }] },
@@ -100,14 +123,14 @@ export async function getMentorshipDashboardData(
   let continueLearning: LearningTarget | null = null
   const focusCourseId = lastVideo?.chapter.module.playlistId
   if (userId && focusCourseId && courseIds.includes(focusCourseId)) {
-    const course = await getLearningCourse(focusCourseId)
+    const course = withinCutoff(await getLearningCourse(focusCourseId), contentCutoff)
     if (course) continueLearning = selectLearningTarget(course, watchedIds, lastVideo.id)
   }
   if (userId && !continueLearning) {
     // Sidebar input is newest-first. Without a saved order the learning start is the oldest course.
     const startCourses = [...courses].reverse().sort(compareSavedOrder)
     for (const item of startCourses) {
-      const course = await getLearningCourse(item.id)
+      const course = withinCutoff(await getLearningCourse(item.id), contentCutoff)
       if (!course) continue
       const target = selectLearningTarget(course, watchedIds)
       continueLearning ??= target
