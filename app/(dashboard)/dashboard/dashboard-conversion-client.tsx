@@ -36,6 +36,17 @@ const benefits = [
   'Alle Aufzeichnungen während deiner Mitgliedschaft',
 ]
 
+function lifetimeAccessText(access: { contentCutoff: string | null; cohort: string | null }) {
+  const cohort = access.cohort ? ` (${access.cohort})` : ''
+  const until = access.contentCutoff
+    ? `: alle Videos und PDFs bis zum ${new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(new Date(access.contentCutoff))}`
+    : ''
+  return (
+    `Du warst mindestens 12 Monate dabei. Deshalb kannst du den Content deiner Mentorship${cohort} dauerhaft schauen${until}. ` +
+    'Live-Sessions, spätere Jahrgänge und die Community gibt es mit einem neuen Abo.'
+  )
+}
+
 type DashboardConversionClientProps = {
   firstName: string | null
   /**
@@ -44,7 +55,7 @@ type DashboardConversionClientProps = {
    */
   previousSubscription?: 'ended' | 'payment-expired' | null
   /** Dauerhafter Zugang nach 12 bezahlten Monaten: Inhalte bis contentCutoff bleiben offen. */
-  lifetimeAccess?: { contentCutoff: string | null } | null
+  lifetimeAccess?: { contentCutoff: string | null; cohort: string | null } | null
   viewFlags: {
     showCheckoutSuccess: boolean
     showCheckoutCanceled: boolean
@@ -226,11 +237,7 @@ export default function DashboardConversionClient({
             <div className="mx-auto mt-5 max-w-2xl rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-left sm:p-5">
               <p className="font-semibold text-emerald-950">Deine Inhalte bleiben dir</p>
               <p className="mt-1 text-pretty text-sm text-emerald-900/80">
-                Du warst mindestens 12 Monate dabei. Deshalb behältst du dauerhaft Zugriff auf alle Videos und PDFs
-                {lifetimeAccess.contentCutoff
-                  ? `, die bis zum ${new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(new Date(lifetimeAccess.contentCutoff))} erschienen sind`
-                  : ''}
-                . Live-Sessions, neue Inhalte und die Community gibt es mit einem neuen Abo.
+                {lifetimeAccessText(lifetimeAccess)}
               </p>
               <Button asChild className="mt-4 touch-manipulation">
                 <Link href="/mentorship">

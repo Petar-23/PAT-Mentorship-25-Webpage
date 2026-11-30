@@ -6,6 +6,7 @@ CREATE TABLE "MentorshipLifetimeAccess" (
     "paidMonths" INTEGER NOT NULL DEFAULT 0,
     "firstPaidAt" TIMESTAMP(3),
     "contentCutoff" TIMESTAMP(3),
+    "cohort" TEXT,
     "grantedAt" TIMESTAMP(3),
     "revokedAt" TIMESTAMP(3),
     "note" TEXT,

@@ -159,7 +159,11 @@ export default async function DashboardPage({
       <DashboardConversionClient
         firstName={firstName}
         previousSubscription={previousSubscription}
-        lifetimeAccess={lifetime ? { contentCutoff: lifetime.contentCutoff?.toISOString() ?? null } : null}
+        lifetimeAccess={
+          lifetime
+            ? { contentCutoff: lifetime.contentCutoff?.toISOString() ?? null, cohort: lifetime.cohort }
+            : null
+        }
         viewFlags={{
           showCheckoutSuccess: checkForRecentCheckout,
           showCheckoutCanceled,

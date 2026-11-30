@@ -11,7 +11,7 @@ import {
   type LifetimePayment,
 } from '@/lib/mentorship-lifetime-rule.mjs'
 
-// Dauerhafter Zugang nach 12 bezahlten Monaten: liest die Zahlungshistorie aus Stripe und PayPal,
+// Dauerhafter Zugang nach 12 bezahlten Monaten (Inhalte des entsprechenden Jahrgangs): liest die Zahlungshistorie aus Stripe und PayPal,
 // wendet die Regel aus lib/mentorship-lifetime-rule.mjs an und merkt sich das Ergebnis in
 // MentorshipLifetimeAccess. Der Zugangscheck (lib/mentorship-access.ts) liest nur diese Zeile; Stripe bzw.
 // PayPal werden nur gefragt, wenn es für den User noch keine Zeile gibt, bei Zahlungen (Webhook) und beim
@@ -22,6 +22,7 @@ const LEGACY_MENTORSHIP_PRICE_IDS = ['price_1QNjN2I298HTtkSKnHPKgskR']
 
 export type LifetimeAccess = {
   contentCutoff: Date | null
+  cohort: string | null
   paidMonths: number
   source: string
 }
@@ -57,11 +58,12 @@ function rowToAccess(row: {
   grantedAt: Date | null
   revokedAt: Date | null
   contentCutoff: Date | null
+  cohort?: string | null
   paidMonths: number
   source: string
 } | null): LifetimeAccess | null {
   if (!row?.grantedAt || row.revokedAt) return null
-  return { contentCutoff: row.contentCutoff, paidMonths: row.paidMonths, source: row.source }
+  return { contentCutoff: row.contentCutoff, cohort: row.cohort ?? null, paidMonths: row.paidMonths, source: row.source }
 }
 
 /** Ist das eine Mentorship-Rechnung? Raid Map und fremde Produkte zählen nie. */
@@ -228,6 +230,7 @@ export async function syncLifetimeAccess(
       paidMonths,
       firstPaidAt: evaluation.firstPaidAt ?? existing?.firstPaidAt ?? null,
       contentCutoff,
+      cohort: evaluation.cohort ?? existing?.cohort ?? null,
       grantedAt: existing?.grantedAt ?? (evaluation.eligible ? new Date() : null),
       checkedAt: new Date(),
     }
@@ -272,7 +275,7 @@ export async function getLifetimeAccess(userId: string): Promise<LifetimeAccess 
       () =>
         prisma.mentorshipLifetimeAccess.findUnique({
           where: { userId },
-          select: { grantedAt: true, revokedAt: true, contentCutoff: true, paidMonths: true, source: true },
+          select: { grantedAt: true, revokedAt: true, contentCutoff: true, cohort: true, paidMonths: true, source: true },
         }),
       { label: 'Read lifetime access' }
     )
@@ -289,7 +292,7 @@ export async function getLifetimeAccess(userId: string): Promise<LifetimeAccess 
     return rowToAccess(
       await prisma.mentorshipLifetimeAccess.findUnique({
         where: { userId },
-        select: { grantedAt: true, revokedAt: true, contentCutoff: true, paidMonths: true, source: true },
+        select: { grantedAt: true, revokedAt: true, contentCutoff: true, cohort: true, paidMonths: true, source: true },
       })
     )
   } catch (error) {

@@ -6,7 +6,8 @@ import { syncLifetimeAccess, type LifetimeSyncResult } from '@/lib/mentorship-li
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
-// Admin: dauerhafter Zugang nach 12 bezahlten Monaten (Regel: lib/mentorship-lifetime-rule.mjs).
+// Admin: dauerhafter Zugang nach 12 bezahlten Monaten, Inhalte des entsprechenden Jahrgangs
+// (Regel: lib/mentorship-lifetime-rule.mjs).
 //
 // GET  /api/admin/mentorship-lifetime?offset=0&limit=40
 //      Probelauf: prüft Bestandsmitglieder gegen Stripe/PayPal, schreibt nichts.
@@ -48,6 +49,7 @@ async function runBatch(offset: number, limit: number, dryRun: boolean) {
   const results: Array<
     | (Pick<LifetimeSyncResult, 'userId' | 'granted' | 'newlyGranted'> & {
         paidMonths: number
+        cohort: string | null
         reason: string
         firstPaidAt: string | null
         contentCutoff: string | null
@@ -65,6 +67,7 @@ async function runBatch(offset: number, limit: number, dryRun: boolean) {
         granted: result.granted,
         newlyGranted: result.newlyGranted,
         paidMonths: result.evaluation.paidMonths,
+        cohort: result.evaluation.cohort,
         reason: result.evaluation.reason,
         firstPaidAt: result.evaluation.firstPaidAt?.toISOString() ?? null,
         contentCutoff: cutoff?.toISOString() ?? null,

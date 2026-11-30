@@ -236,7 +236,8 @@ model UserSubscription {
   @@index([stripeSubscriptionId])
 }
 
-// Dauerhafter Zugang nach 12 bezahlten Monaten (Regel: lib/mentorship-lifetime-rule.mjs).
+// Dauerhafter Zugang nach 12 bezahlten Monaten: Inhalte des entsprechenden Jahrgangs bleiben
+// (Regel: lib/mentorship-lifetime-rule.mjs).
 // Eine Zeile je User, sobald die Zahlungshistorie einmal geprüft wurde. grantedAt = null heißt
 // "geprüft, (noch) nicht berechtigt"; so fragt der Zugangscheck Stripe/PayPal nicht bei jedem Aufruf.
 // contentCutoff: Inhalte, die danach erschienen sind, bleiben ausgeblendet (null = keine Einschränkung).
@@ -247,6 +248,7 @@ model MentorshipLifetimeAccess {
   paidMonths    Int       @default(0)
   firstPaidAt   DateTime?
   contentCutoff DateTime?
+  cohort        String? // Jahrgang, dessen Inhalte bleiben (z. B. M26)
   grantedAt     DateTime?
   revokedAt     DateTime? // manuell entzogen (z. B. Chargeback); wird von der Synchronisierung nicht überschrieben
   note          String?
