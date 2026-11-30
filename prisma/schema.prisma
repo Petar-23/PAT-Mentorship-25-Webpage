@@ -236,6 +236,27 @@ model UserSubscription {
   @@index([stripeSubscriptionId])
 }
 
+// Dauerhafter Zugang nach 12 bezahlten Monaten (Regel: lib/mentorship-lifetime-rule.mjs).
+// Eine Zeile je User, sobald die Zahlungshistorie einmal geprüft wurde. grantedAt = null heißt
+// "geprüft, (noch) nicht berechtigt"; so fragt der Zugangscheck Stripe/PayPal nicht bei jedem Aufruf.
+// contentCutoff: Inhalte, die danach erschienen sind, bleiben ausgeblendet (null = keine Einschränkung).
+model MentorshipLifetimeAccess {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  source        String // stripe | paypal | manual
+  paidMonths    Int       @default(0)
+  firstPaidAt   DateTime?
+  contentCutoff DateTime?
+  grantedAt     DateTime?
+  revokedAt     DateTime? // manuell entzogen (z. B. Chargeback); wird von der Synchronisierung nicht überschrieben
+  note          String?
+  checkedAt     DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([grantedAt])
+}
+
 // Raid-Map-Abos laufen ueber einen EIGENEN Stripe-Customer (USD) und werden
 // bewusst getrennt vom Mentorship-Cache (UserSubscription, 1 Zeile/User)
 // gehalten — sonst ueberschreiben sich die beiden Abos gegenseitig.

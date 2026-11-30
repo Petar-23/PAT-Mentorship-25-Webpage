@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPayPalSubscription } from '@/lib/paypal'
+import { safeSyncLifetimeAccess } from '@/lib/mentorship-lifetime-access'
 import {
   removeRoleFromGuildMember,
   sendDiscordChannelMessage,
@@ -194,6 +195,8 @@ export async function GET(request: NextRequest) {
           const isNowActive = liveStatus === 'ACTIVE'
           if (wasActive && !isNowActive && subscriber.userId) {
             await safeRemoveDiscordRole(subscriber.userId)
+            // 12-Monats-Regel: Zahlungshistorie prüfen, ggf. bleiben die Inhalte dauerhaft.
+            await safeSyncLifetimeAccess(subscriber.userId, 'paypal-sync')
           }
 
           // 4. Send mod notification

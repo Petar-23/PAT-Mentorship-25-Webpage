@@ -1,10 +1,10 @@
 // app/api/chapters/route.ts
 
+import { getMentorshipContentAccess, videoCutoffWhere } from '@/lib/mentorship-access'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
-import { hasActiveSubscription } from '@/lib/stripe'
-import { getIsAdmin, requireAdminApiAccess } from '@/lib/authz'
+import { requireAdminApiAccess } from '@/lib/authz'
 
 export async function POST(request: Request) {
   const admin = await requireAdminApiAccess()
@@ -63,13 +63,15 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const allowed = (await hasActiveSubscription(userId)) || (await getIsAdmin(userId, sessionClaims))
+  const { allowed, contentCutoff } = await getMentorshipContentAccess(userId, sessionClaims)
 
   if (!allowed) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
+  // Dauerhafter Zugang: nur Kapitel und Videos bis zum Cutoff (lib/mentorship-lifetime-rule.mjs).
   const chapters = await prisma.chapter.findMany({
+    where: videoCutoffWhere(contentCutoff),
     select: {
       id: true,
       name: true,
@@ -78,6 +80,7 @@ export async function GET() {
       createdAt: true,
       updatedAt: true,
       videos: {
+        where: videoCutoffWhere(contentCutoff),
         select: {
           id: true,
           title: true,

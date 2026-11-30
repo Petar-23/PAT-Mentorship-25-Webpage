@@ -5,6 +5,7 @@ export const revalidate = 0
 
 import { prisma, withPrismaRetry } from '@/lib/prisma'
 import { getMentorshipDashboardData } from '@/lib/mentorship-dashboard'
+import { getMentorshipAccessState } from '@/lib/mentorship-access'
 import { MentorshipHomeContent } from '@/components/mentorship/home-content'
 import { Sidebar } from '@/components/Sidebar'
 import { getIsAdmin } from '@/lib/authz'
@@ -46,8 +47,14 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
   const onboardingExpired = isOnboardingVideoExpired()
   const onboardingExpiryLabel = formatOnboardingExpiryLabel(getOnboardingVideoExpiryDate())
   const onboardingVideoIdPromise = onboardingExpired ? Promise.resolve(null) : getOnboardingVideoId()
-  const learningPromise = Promise.all([isAdminPromise, sidebarDataPromise]).then(([isAdmin, sidebar]) =>
-    getMentorshipDashboardData(isAdmin ? null : userId ?? null, sidebar.kurseForSidebar, sidebar.savedSidebarOrder)
+  const accessPromise = userId ? getMentorshipAccessState(userId, sessionClaims) : Promise.resolve(null)
+  const learningPromise = Promise.all([isAdminPromise, sidebarDataPromise, accessPromise]).then(([isAdmin, sidebar, access]) =>
+    getMentorshipDashboardData(
+      isAdmin ? null : userId ?? null,
+      sidebar.kurseForSidebar,
+      sidebar.savedSidebarOrder,
+      access?.contentCutoff ?? null
+    )
   )
 
   const [

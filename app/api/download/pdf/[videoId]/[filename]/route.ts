@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { get } from '@vercel/blob'
 import { NextResponse } from 'next/server'
 import { getMentorshipAccessState } from '@/lib/mentorship-access'
+import { isWithinContentCutoff } from '@/lib/mentorship-lifetime-rule.mjs'
 import { prisma } from '@/lib/prisma'
 import {
   getLegacyPublicPdfUrl,
@@ -49,9 +50,13 @@ export async function GET(
 
   const video = await prisma.video.findUnique({
     where: { id: videoId },
-    select: { pdfUrl: true },
+    select: { pdfUrl: true, createdAt: true },
   })
   if (!video?.pdfUrl) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  // Dauerhafter Zugang nach 12 Monaten: PDFs nach dem Cutoff gibt es nicht.
+  if (!isWithinContentCutoff(video.createdAt, access.contentCutoff)) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
 
   const filename = getStoredPdfFilename(video.pdfUrl)
   const privatePathname = getPrivatePdfBlobPathname(video.pdfUrl, videoId)

@@ -5,6 +5,7 @@ import type Stripe from 'stripe'
 import { getAccessPriceIdsFromEnv, stripe } from './stripe'
 import { prisma } from './prisma'
 import { upsertUserSubscription } from './user-subscription-cache'
+import { safeSyncLifetimeAccess } from './mentorship-lifetime-access'
 import { fulfillCheckoutSession, handleCheckoutAsyncPaymentFailed } from './checkout-fulfillment'
 import { CHECKOUT_PRODUCT, readCheckoutMetadata } from './checkout-guest.mjs'
 import { ensureCustomerTaxInfo } from './updateCustomers'
@@ -422,17 +423,23 @@ export async function handleStripeEvent(event: Stripe.Event) {
         if (customerId) {
           const info = await getCustomerInfo(customerId)
 
+          let keepsLifetimeAccess = false
           if (info.appUserId) {
             await upsertUserSubscription({
               userId: info.appUserId,
               stripeCustomerId: customerId,
               subscription,
             })
+            // 12-Monats-Regel: Zahlungshistorie final prüfen (Cutoff = Ende der letzten bezahlten Periode).
+            const lifetime = await safeSyncLifetimeAccess(info.appUserId, 'subscription.deleted')
+            keepsLifetimeAccess = Boolean(lifetime?.granted)
           }
 
           await safeSendModEmbed({
-            title: 'Abonnement beendet',
-            description: 'Das Abonnement wurde erfolgreich beendet und der Zugang entzogen. Discord-Rolle wurde entfernt.',
+            title: keepsLifetimeAccess ? 'Abonnement beendet (Inhalte bleiben)' : 'Abonnement beendet',
+            description: keepsLifetimeAccess
+              ? 'Das Abonnement wurde beendet. Discord-Rolle wurde entfernt. Wegen 12 bezahlter Monate bleiben die Inhalte bis zum Ende der letzten Periode dauerhaft zugänglich.'
+              : 'Das Abonnement wurde erfolgreich beendet und der Zugang entzogen. Discord-Rolle wurde entfernt.',
             color: 0xef4444, // Rot für Beendigungen
             fields: [
               { name: 'E-Mail', value: info.email ?? 'Nicht verfügbar', inline: true },
@@ -500,6 +507,26 @@ export async function handleStripeEvent(event: Stripe.Event) {
               await sendCortanaTelegram(
                 `💰 Raid Map Zahlung eingegangen\n${amount} ${currency} · ${subscription.metadata?.tier ?? '?'} · ${invoice.customer_email ?? '?'}`
               )
+            } else if (isMentorshipSubscription(subscription)) {
+              // 12-Monats-Regel: bezahlte Monate neu zählen, ggf. dauerhaften Zugang freischalten.
+              const customerId = getCustomerIdFromSubscription(subscription)
+              const info = customerId ? await getCustomerInfo(customerId) : null
+              if (info?.appUserId) {
+                const result = await safeSyncLifetimeAccess(info.appUserId, 'invoice.paid')
+                if (result?.newlyGranted) {
+                  await safeSendModEmbed({
+                    title: 'Dauerhafter Zugang freigeschaltet',
+                    description: `12 bezahlte Monate erreicht (${result.evaluation.paidMonths}). Die Inhalte bleiben auch nach einer Kündigung.`,
+                    color: 0x22c55e,
+                    fields: [
+                      { name: 'E-Mail', value: info.email ?? 'Nicht verfügbar', inline: true },
+                      { name: 'Interner User ID', value: info.appUserId, inline: true },
+                    ],
+                    footer: { text: 'Price Action Trader Mentorship' },
+                    timestamp: new Date().toISOString(),
+                  })
+                }
+              }
             }
           }
         } catch (error) {

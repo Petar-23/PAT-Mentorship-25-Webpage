@@ -9,6 +9,7 @@ import { ModuleGridClient } from '@/components/module-grid-client'
 import { getIsAdmin } from '@/lib/authz'
 import { auth } from '@clerk/nextjs/server'
 import { getSidebarData } from '@/lib/sidebar-data'
+import { getMentorshipAccessState, videoCutoffWhere } from '@/lib/mentorship-access'
 
 
 interface Props {
@@ -31,8 +32,11 @@ export default async function DynamicCoursePage({ params }: Props) {
   })
   const { userId, sessionClaims } = await authPromise
   const isAdminPromise = userId ? getIsAdmin(userId, sessionClaims) : Promise.resolve(false)
-  const [isAdmin, { kurseForSidebar, pagesForSidebar, savedSidebarOrder }, kurs] =
-    await Promise.all([isAdminPromise, sidebarDataPromise, kursPromise])
+  const accessPromise = userId ? getMentorshipAccessState(userId, sessionClaims) : Promise.resolve(null)
+  const [isAdmin, { kurseForSidebar, pagesForSidebar, savedSidebarOrder }, kurs, access] =
+    await Promise.all([isAdminPromise, sidebarDataPromise, kursPromise, accessPromise])
+  // Dauerhafter Zugang nach 12 Monaten: nur Inhalte bis zum Cutoff (lib/mentorship-lifetime-rule.mjs).
+  const cutoffWhere = videoCutoffWhere(access?.contentCutoff ?? null)
 
   if (kurs) {
     // Es ist ein Kurs → Module-Grid
@@ -40,24 +44,25 @@ export default async function DynamicCoursePage({ params }: Props) {
     const [modules, chapters, videoStatsByChapter, watchedProgressRows] =
       await Promise.all([
         prisma.module.findMany({
-          where: { playlistId: kurs.id },
+          where: { playlistId: kurs.id, ...cutoffWhere },
           orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
           select: {
             id: true,
             name: true,
             description: true,
             imageUrl: true,
-            _count: { select: { chapters: true } },
+            _count: { select: { chapters: { where: cutoffWhere } } },
           },
         }),
         prisma.chapter.findMany({
-          where: { module: { playlistId: kurs.id } },
+          where: { module: { playlistId: kurs.id }, ...cutoffWhere },
           select: { id: true, moduleId: true },
         }),
         prisma.video.groupBy({
           by: ['chapterId'],
           where: {
             chapter: { module: { playlistId: kurs.id } },
+            ...cutoffWhere,
           },
           _count: { _all: true },
           _sum: { duration: true },
@@ -186,11 +191,13 @@ export default async function DynamicCoursePage({ params }: Props) {
       },
       chapters: {
         orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        where: cutoffWhere,
         select: {
           id: true,
           name: true,
           order: true,
           videos: {
+            where: cutoffWhere,
             orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
             select: {
               id: true,
@@ -225,6 +232,7 @@ export default async function DynamicCoursePage({ params }: Props) {
   ])
 
   if (!modul) notFound()
+  if (access?.contentCutoff && modul.chapters.every((chapter) => chapter.videos.length === 0)) notFound()
 
   const allVideos = modul.chapters.flatMap((ch) => ch.videos)
   const initialVideoId =

@@ -165,6 +165,65 @@ export async function getPayPalSubscription(
   }
 }
 
+// ---- Subscription Transactions ----
+
+export type PayPalSubscriptionTransaction = {
+  id: string
+  status: string // COMPLETED | DECLINED | PARTIALLY_REFUNDED | PENDING | REFUNDED
+  time: string
+  grossAmount: number
+}
+
+/**
+ * Zahlungen eines PayPal-Abos (für die 12-Monats-Regel, lib/mentorship-lifetime-access.ts).
+ * PayPal verlangt ein Zeitfenster; wir fragen ab Start der Mentorship-Abos (2023) bis jetzt.
+ */
+export async function listPayPalSubscriptionTransactions(
+  subscriptionId: string,
+  options: { startTime?: string; endTime?: string } = {}
+): Promise<PayPalSubscriptionTransaction[]> {
+  const token = await getPayPalAccessToken()
+  const startTime = options.startTime ?? '2023-01-01T00:00:00Z'
+  const endTime = options.endTime ?? new Date().toISOString()
+  const url =
+    `${PAYPAL_API_BASE}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/transactions` +
+    `?start_time=${encodeURIComponent(startTime)}&end_time=${encodeURIComponent(endTime)}`
+
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    },
+    PAYPAL_SUBSCRIPTION_TIMEOUT_MS,
+    'PayPal subscription transactions'
+  )
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(`PayPal subscription transactions failed (${res.status}): ${text}`)
+  }
+
+  const data = (await res.json()) as {
+    transactions?: Array<{
+      id?: string
+      status?: string
+      time?: string
+      amount_with_breakdown?: { gross_amount?: { value?: string } }
+    }>
+  }
+
+  return (data.transactions ?? []).map((tx) => ({
+    id: tx.id ?? '',
+    status: (tx.status ?? '').toUpperCase(),
+    time: tx.time ?? '',
+    grossAmount: Number.parseFloat(tx.amount_with_breakdown?.gross_amount?.value ?? '0') || 0,
+  }))
+}
+
 // ---- Webhook Verification ----
 
 export async function verifyPayPalWebhookSignature(params: {

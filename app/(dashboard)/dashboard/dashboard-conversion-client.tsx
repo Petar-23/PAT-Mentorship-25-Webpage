@@ -43,6 +43,8 @@ type DashboardConversionClientProps = {
    * `payment-expired` = Erstzahlung nie abgeschlossen (incomplete_expired).
    */
   previousSubscription?: 'ended' | 'payment-expired' | null
+  /** Dauerhafter Zugang nach 12 bezahlten Monaten: Inhalte bis contentCutoff bleiben offen. */
+  lifetimeAccess?: { contentCutoff: string | null } | null
   viewFlags: {
     showCheckoutSuccess: boolean
     showCheckoutCanceled: boolean
@@ -54,6 +56,7 @@ type DashboardConversionClientProps = {
 export default function DashboardConversionClient({
   firstName,
   previousSubscription = null,
+  lifetimeAccess = null,
   viewFlags,
 }: DashboardConversionClientProps) {
   const isReturningMember = previousSubscription === 'ended'
@@ -219,7 +222,24 @@ export default function DashboardConversionClient({
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-gray-600 sm:text-lg">
             Prüfe die Konditionen und buche im nächsten Schritt sicher über Stripe.
           </p>
-          {isReturningMember ? (
+          {lifetimeAccess ? (
+            <div className="mx-auto mt-5 max-w-2xl rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-left sm:p-5">
+              <p className="font-semibold text-emerald-950">Deine Inhalte bleiben dir</p>
+              <p className="mt-1 text-pretty text-sm text-emerald-900/80">
+                Du warst mindestens 12 Monate dabei. Deshalb behältst du dauerhaft Zugriff auf alle Videos und PDFs
+                {lifetimeAccess.contentCutoff
+                  ? `, die bis zum ${new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(new Date(lifetimeAccess.contentCutoff))} erschienen sind`
+                  : ''}
+                . Live-Sessions, neue Inhalte und die Community gibt es mit einem neuen Abo.
+              </p>
+              <Button asChild className="mt-4 touch-manipulation">
+                <Link href="/mentorship">
+                  <BookOpen aria-hidden="true" className="h-4 w-4" />
+                  Zu deinen Inhalten
+                </Link>
+              </Button>
+            </div>
+          ) : isReturningMember ? (
             <p className="mx-auto mt-3 max-w-2xl text-pretty text-sm text-gray-600">
               Dein bisheriges Abo ist beendet. Du kannst die Mentorship hier jederzeit neu buchen.
             </p>
