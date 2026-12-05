@@ -1,5 +1,6 @@
 import { persistPatSourceFromMentorshipCheckout } from '@/lib/pat-source'
 import { handleRaidMapCheckoutCompleted } from '@/lib/raidmap-fulfillment'
+import { handleSeeheimChargeRefunded, handleSeeheimCheckoutExpired, handleSeeheimCheckoutPaid, isSeeheimTicketSession } from '@/lib/seeheim-tickets'
 import { sendCortanaTelegram } from '@/lib/telegram-notify'
 import type Stripe from 'stripe'
 import { getAccessPriceIdsFromEnv, stripe } from './stripe'
@@ -537,7 +538,10 @@ export async function handleStripeEvent(event: Stripe.Event) {
 
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
-        if (session.metadata?.product === 'raidmap') {
+        if (isSeeheimTicketSession(session)) {
+          // Seeheim-Ticket (Einmalzahlung): Platz erst bei bestätigter Zahlung buchen
+          await handleSeeheimCheckoutPaid(session)
+        } else if (session.metadata?.product === 'raidmap') {
           // Raid-Map-Kauf: TradingView-Claim in die bestehende Grant-Queue legen
           await handleRaidMapCheckoutCompleted(session)
         } else {
@@ -556,9 +560,23 @@ export async function handleStripeEvent(event: Stripe.Event) {
         // Verzögerte Zahlungsarten (z. B. SEPA-Lastschrift): Zahlung ist eingegangen. Freischaltung
         // erneut ausführen (idempotent), damit der Zugangs-Cache den aktuellen Stripe-Status hat.
         const session = event.data.object as Stripe.Checkout.Session
-        if (isGuestCheckoutSession(session)) {
+        if (isSeeheimTicketSession(session)) {
+          await handleSeeheimCheckoutPaid(session)
+        } else if (isGuestCheckoutSession(session)) {
           assertWebhookFulfillment(await fulfillCheckoutSession(session.id), session.id)
         }
+        break
+      }
+
+      case 'checkout.session.expired': {
+        // Abgebrochener Seeheim-Checkout: gehaltenen Platz wieder freigeben.
+        const session = event.data.object as Stripe.Checkout.Session
+        if (isSeeheimTicketSession(session)) await handleSeeheimCheckoutExpired(session)
+        break
+      }
+
+      case 'charge.refunded': {
+        await handleSeeheimChargeRefunded(event.data.object as Stripe.Charge)
         break
       }
 
