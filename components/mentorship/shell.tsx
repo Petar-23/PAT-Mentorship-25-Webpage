@@ -8,6 +8,8 @@ import { UserButton, useUser } from '@clerk/nextjs'
 import { Cookie } from '@phosphor-icons/react/dist/ssr/Cookie'
 import { openCookieSettings } from '@/lib/cookie-consent-client'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { usePathname } from 'next/navigation'
+import { MentorshipTabBar } from '@/components/mentorship/tab-bar'
 
 export type MentorshipTheme = 'light' | 'dark'
 const ThemeContext = createContext<MentorshipTheme>('light')
@@ -37,6 +39,9 @@ export function MentorshipShell({ children, headerNavigation, headerStatus, init
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [navigationContainer, setNavigationContainer] = useState<HTMLDivElement | null>(null)
   const { user } = useUser()
+  const pathname = usePathname() ?? ''
+  // Lektionen brauchen die volle Höhe für Video und Steuerung: dort bleibt das Menü in der Kopfzeile.
+  const showTabBar = !pathname.startsWith('/mentorship/modul/')
   const isAdmin = user?.organizationMemberships?.some(membership => membership.role === 'org:admin')
 
   useEffect(() => {
@@ -45,6 +50,14 @@ export function MentorshipShell({ children, headerNavigation, headerStatus, init
     desktop.addEventListener('change', closeMobileNavigation)
     return () => desktop.removeEventListener('change', closeMobileNavigation)
   }, [])
+
+  useEffect(() => {
+    // Das Menü liegt jetzt über der Seite: Glas-Knöpfe darunter haben es in ihrem Bild der Seite.
+    // Nach dem Öffnen und Schließen also neu messen lassen, sonst bleibt ein Rest vom Menü im Glas.
+    const remeasure = () => document.querySelectorAll('.m-app [data-glass-host]').forEach(host => host.dispatchEvent(new Event('glass-measure')))
+    const timers = [80, 480, 900].map(delay => window.setTimeout(remeasure, delay))
+    return () => timers.forEach(timer => window.clearTimeout(timer))
+  }, [mobileNavigationOpen])
 
   function changeTheme(next: MentorshipTheme) {
     setTheme(next)
@@ -60,7 +73,7 @@ export function MentorshipShell({ children, headerNavigation, headerStatus, init
     <ThemeContext.Provider value={theme}>
       <NavigationContext.Provider value={navigationOpen}>
       <MobileNavigationContext.Provider value={{ open: mobileNavigationOpen, setOpen: setMobileNavigationOpen, container: navigationContainer }}>
-      <div className={`mentorship-typography m-app ${theme === 'dark' ? 'dark' : ''} ${className}`} data-theme={theme} data-sidebar={navigationOpen ? 'open' : 'closed'} data-mobile-navigation={mobileNavigationOpen ? 'open' : 'closed'}>
+      <div className={`mentorship-typography m-app ${theme === 'dark' ? 'dark' : ''} ${className}`} data-theme={theme} data-sidebar={navigationOpen ? 'open' : 'closed'} data-mobile-navigation={mobileNavigationOpen ? 'open' : 'closed'} data-tabbar={showTabBar ? 'visible' : 'hidden'}>
         <div className="m-mobile-navigation-host" ref={setNavigationContainer} />
         <div className="m-app-frame">
         <header className="m-topbar">
@@ -96,6 +109,7 @@ export function MentorshipShell({ children, headerNavigation, headerStatus, init
         </header>
         <div className="m-app-content">{children}</div>
         </div>
+        {showTabBar ? <MentorshipTabBar /> : null}
       </div>
       </MobileNavigationContext.Provider>
       </NavigationContext.Provider>
