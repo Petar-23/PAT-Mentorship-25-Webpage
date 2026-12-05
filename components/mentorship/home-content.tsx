@@ -13,6 +13,7 @@ type Props = {
   continueLearning: LearningTarget | null
   newContent: NewLearningContent[]
   onboarding?: ReactNode
+  meetup?: ReactNode
 }
 
 const labels = {
@@ -61,12 +62,13 @@ function LearningCard({ target }: { target: LearningTarget }) {
   </section>
 }
 
-export function MentorshipHomeContent({ courses, continueLearning, newContent, onboarding }: Props) {
+export function MentorshipHomeContent({ courses, continueLearning, newContent, onboarding, meetup }: Props) {
   return <div className="m-page">
     <div className="m-page-header"><div>
       <p className="m-eyebrow">Übersicht</p>
       <h1 className="m-page-title">Schön, dass du da bist<MentorshipWelcomeName /></h1>
     </div></div>
+    {meetup}
     {continueLearning ? <LearningCard target={continueLearning} /> : null}
     {onboarding}
     {!courses.length ? <p className="m-dashboard-empty">Deine Kurse erscheinen hier, sobald sie verfügbar sind.</p> : <div className="m-home-columns">

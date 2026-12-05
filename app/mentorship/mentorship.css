@@ -597,3 +597,156 @@
 .m-admin-popover [role='menuitem']:focus { color: var(--m-text); background: var(--m-hover); }
 .m-admin-popover .text-destructive { color: var(--m-danger); }
 .m-admin-popover .text-destructive:focus { color: var(--m-danger); }
+
+/* Seeheim meetup preview. Light and airy like the hotel's own sketch illustration, with the PAT salmon as the single accent. */
+.m-meetup-banner, .m-meetup-hero, .m-meetup-detail { --mm-brand: #DE7461; --mm-brand-ink: #141413; }
+.m-meetup-banner, .m-meetup-hero { position: relative; overflow: hidden; background: var(--m-card); border: 1px solid var(--m-border); border-radius: var(--m-radius-feature); }
+.m-meetup-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--m-muted); font-size: 12px; font-weight: 500; }
+.m-meetup-kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--mm-brand); }
+.m-meetup-preview-pill { margin-left: 4px; padding: 0 8px; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border); color: var(--m-muted); font-size: 11px; line-height: 18px; white-space: nowrap; }
+
+/* Date tile: a small calendar sheet, concentric with its surface. */
+.m-meetup-date { display: grid; justify-items: center; align-content: start; flex: none; width: 60px; height: 68px; border-radius: calc(var(--m-radius-feature) - 4px); background: var(--m-bg); border: 1px solid var(--m-border); color: var(--m-text); overflow: hidden; line-height: 1; }
+.m-meetup-date-month { align-self: stretch; justify-self: stretch; padding: 5px 0 4px; background: var(--mm-brand); color: var(--mm-brand-ink); font-size: 10px; font-weight: 700; text-transform: uppercase; text-align: center; }
+.m-meetup-date-day { margin-top: 6px; font-family: var(--font-mentorship-serif, Georgia), serif; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.m-meetup-date-weekday { margin-top: 3px; font-size: 9px; font-weight: 600; text-transform: uppercase; color: var(--m-muted); }
+.m-meetup-date[data-size='large'] { width: 76px; height: 86px; }
+.m-meetup-date[data-size='large'] .m-meetup-date-month { padding: 6px 0 5px; font-size: 11px; }
+.m-meetup-date[data-size='large'] .m-meetup-date-day { margin-top: 7px; font-size: 34px; }
+.m-meetup-date[data-size='large'] .m-meetup-date-weekday { font-size: 10px; }
+
+/* Illustration: white paper disappears into the light card; in dark mode it stays a small paper print. */
+.m-meetup-banner-art img, .m-meetup-campus img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
+:is(.mentorship-typography,.mentorship-portal)[data-theme='dark'] :is(.m-meetup-banner-art, .m-meetup-campus) { background: #fbfaf6; }
+
+/* Overview banner */
+.m-meetup-banner { display: flex; align-items: stretch; margin-bottom: 24px; min-height: 168px; }
+.m-meetup-banner-main { display: flex; align-items: flex-start; gap: 18px; min-width: 0; flex: 1; padding: 22px; }
+.m-meetup-banner-copy { min-width: 0; }
+.m-meetup-banner h2 { margin-top: 4px; font-family: var(--font-mentorship-serif, Georgia), serif; font-size: clamp(19px, 2vw, 24px); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.m-meetup-banner-meta { margin-top: 6px; color: var(--m-muted); font-size: 13px; text-wrap: pretty; }
+.m-meetup-cta { margin-top: 14px; }
+.m-meetup-cta svg { transition: transform var(--m-motion-feedback) var(--m-ease-feedback); }
+.m-meetup-cta:hover svg { transform: translateX(2px); }
+.m-meetup-banner-art { position: relative; flex: none; width: clamp(260px, 34%, 380px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 22%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); }
+.m-meetup-banner-art img { position: absolute; inset: auto; left: 50%; top: 50%; width: 175%; height: auto; max-width: none; transform: translate(-50%, -52%); }
+:is(.mentorship-typography,.mentorship-portal)[data-theme='dark'] .m-meetup-banner-art { margin: 6px; border-radius: calc(var(--m-radius-feature) - 6px); }
+
+/* Detail page */
+.m-meetup-hero { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; margin: 8px 0 32px; }
+.m-meetup-hero[data-has-image='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.m-meetup-hero-copy { padding: clamp(24px, 4vw, 40px); min-width: 0; }
+.m-meetup-hero-top { display: flex; align-items: center; gap: 16px; }
+.m-meetup-hero .m-meetup-hero-title { margin-top: 18px; font-family: var(--font-mentorship-serif, Georgia), serif; font-size: clamp(28px, 3.6vw, 40px); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+.m-meetup-hero-intro { margin-top: 12px; max-width: 52ch; color: var(--m-muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+.m-meetup-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 32px; margin-top: 22px; border-top: 1px solid var(--m-border); }
+.m-meetup-facts > div { padding-top: 12px; }
+.m-meetup-facts dt { color: var(--m-muted); font-size: 12px; line-height: 1.4; }
+.m-meetup-facts dd { margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.m-meetup-campus { position: relative; align-self: stretch; margin: 0; min-height: 300px; overflow: hidden; }
+.m-meetup-campus img { position: absolute; left: 50%; top: 50%; width: 150%; height: auto; max-width: none; transform: translate(-50%, -50%); }
+.m-meetup-campus figcaption { position: absolute; right: 14px; bottom: 10px; color: var(--m-muted); font-size: 11px; }
+:is(.mentorship-typography,.mentorship-portal)[data-theme='dark'] .m-meetup-campus { margin: 8px; border-radius: calc(var(--m-radius-feature) - 8px); }
+:is(.mentorship-typography,.mentorship-portal)[data-theme='dark'] .m-meetup-campus figcaption { color: #5e5d59; }
+.m-meetup-venue-note { margin: 0 4px 28px; color: var(--m-muted); font-size: 12px; }
+
+.m-meetup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); align-items: start; gap: clamp(24px, 4vw, 48px); }
+.m-meetup-main > section + section { margin-top: 40px; }
+.m-meetup-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
+.m-meetup-section-head h2 { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.m-meetup-section-head p { color: var(--m-muted); font-size: 13px; }
+
+.m-meetup-timeline { margin: 0; padding: 0; list-style: none; }
+.m-meetup-timeline li { position: relative; display: grid; grid-template-columns: 84px 22px minmax(0, 1fr); gap: 0 12px; padding-bottom: 22px; }
+.m-meetup-timeline li:last-child { padding-bottom: 0; }
+.m-meetup-timeline li::before { content: ''; position: absolute; left: calc(84px + 12px + 10px); top: 22px; bottom: 0; width: 1px; background: var(--m-border); }
+.m-meetup-timeline li:last-child::before { display: none; }
+.m-meetup-timeline li:nth-last-child(2)::before { background: repeating-linear-gradient(to bottom, var(--m-border) 0 4px, transparent 4px 8px); }
+.m-meetup-time { display: grid; align-content: start; padding-top: 1px; color: var(--m-muted); font-size: 12px; line-height: 1.45; font-variant-numeric: tabular-nums; text-align: right; }
+.m-meetup-time strong { color: var(--m-text); font-size: 15px; font-weight: 600; }
+.m-meetup-dot { justify-self: center; width: 11px; height: 11px; margin-top: 6px; border-radius: 50%; background: var(--m-bg); border: 2px solid var(--m-text); }
+.m-meetup-timeline li:first-child .m-meetup-dot { background: var(--mm-brand); border-color: var(--mm-brand); }
+.m-meetup-timeline li[data-optional='true'] .m-meetup-dot { border-style: dashed; border-color: var(--m-muted); }
+.m-meetup-timeline li[data-optional='true'] :is(h3, .m-meetup-time strong) { color: var(--m-muted); }
+.m-meetup-timeline h3 { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.m-meetup-timeline p { margin-top: 2px; color: var(--m-muted); font-size: 14px; line-height: 1.55; }
+
+.m-meetup-included { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.m-meetup-included li { display: grid; align-content: start; gap: 12px; padding: 16px; border-radius: var(--m-radius-surface); background: var(--m-card); border: 1px solid var(--m-border); }
+.m-meetup-included svg, .m-meetup-extra svg, .m-meetup-place-body > svg { width: 20px; height: 20px; color: var(--m-text); }
+.m-meetup-included span, .m-meetup-extra p { display: grid; gap: 2px; color: var(--m-muted); font-size: 13px; line-height: 1.45; }
+.m-meetup-included strong, .m-meetup-extra strong { color: var(--m-text); font-size: 14px; font-weight: 600; }
+.m-meetup-extra { display: flex; gap: 12px; margin-top: 10px; padding: 14px 16px; border-radius: var(--m-radius-surface); border: 1px dashed var(--m-track); }
+.m-meetup-extra svg { flex: none; margin-top: 1px; color: var(--m-muted); }
+
+.m-meetup-side { position: sticky; top: 0; display: grid; gap: 12px; }
+.m-meetup-ticket, .m-meetup-place { border-radius: var(--m-radius-feature); background: var(--m-card); border: 1px solid var(--m-border); box-shadow: 0 12px 32px -24px var(--m-card-shadow); }
+.m-meetup-ticket { padding: 20px; }
+.m-meetup-ticket-head { display: flex; align-items: center; gap: 12px; }
+.m-meetup-ticket-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: calc(var(--m-radius-feature) - 6px); background: var(--m-tint); }
+.m-meetup-ticket-icon svg { width: 20px; height: 20px; }
+.m-meetup-ticket h2, .m-meetup-place h2 { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.m-meetup-ticket-head p { color: var(--m-muted); font-size: 12px; }
+.m-meetup-ticket-rows { margin: 16px 0; border-top: 1px dashed var(--m-track); }
+.m-meetup-ticket-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--m-border); font-size: 13px; }
+.m-meetup-ticket-rows dt { color: var(--m-muted); }
+.m-meetup-ticket-rows dd { font-weight: 600; text-align: right; }
+.m-meetup-buy { width: 100%; min-height: 48px; border-radius: calc(var(--m-radius-feature) - 8px); background: var(--m-accent); color: var(--m-on-accent); font-size: 15px; font-weight: 600; }
+.m-meetup-buy:disabled { background: var(--m-tint); color: var(--m-muted); cursor: not-allowed; }
+.m-meetup-ticket-state { display: flex; gap: 8px; margin-top: 12px; color: var(--m-muted); font-size: 12px; line-height: 1.5; }
+.m-meetup-ticket-state svg { flex: none; width: 14px; height: 14px; margin-top: 2px; }
+
+.m-meetup-place { overflow: hidden; }
+.m-meetup-campus { margin: 6px 6px 0; overflow: hidden; border-radius: calc(var(--m-radius-feature) - 6px); }
+.m-meetup-campus img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.m-meetup-campus figcaption { padding: 6px 10px 0; color: var(--m-muted); font-size: 11px; }
+.m-meetup-place-body { display: flex; gap: 12px; padding: 16px 20px; }
+.m-meetup-place-body > svg { flex: none; margin-top: 1px; }
+.m-meetup-place p { margin-top: 2px; color: var(--m-muted); font-size: 13px; }
+
+
+@media (max-width: 899px) {
+  .m-meetup-grid { grid-template-columns: 1fr; }
+  .m-meetup-side { position: static; }
+  .m-meetup-hero[data-has-image='true'] { grid-template-columns: 1fr; }
+  .m-meetup-campus { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 639px) {
+  .m-meetup-banner { flex-direction: column-reverse; }
+  .m-meetup-banner-art { width: auto; height: 150px; }
+  :is(.mentorship-typography,.mentorship-portal)[data-theme='dark'] .m-meetup-banner-art { margin: 6px 6px 0; }
+  .m-meetup-banner-art { mask-image: linear-gradient(180deg, #000 70%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  .m-meetup-facts { grid-template-columns: 1fr; }
+  .m-meetup-banner-main { padding: 18px; gap: 14px; }
+  .m-meetup-cta { width: 100%; }
+  .m-meetup-hero-copy { padding: 22px 20px 20px; }
+  .m-meetup-campus { aspect-ratio: 4 / 3; }
+  .m-meetup-campus img { width: 150%; }
+  .m-meetup-included { grid-template-columns: 1fr; }
+  .m-meetup-included li { grid-template-columns: 20px minmax(0, 1fr); align-items: start; }
+  .m-meetup-timeline li { grid-template-columns: 56px 18px minmax(0, 1fr); gap: 0 10px; }
+  .m-meetup-timeline li::before { left: calc(56px + 10px + 8px); }
+}
+/* Seeheim ticket in the Liquid Glass shell: glass for the controls, PAT surfaces for the content. */
+.m-meetup-back { margin-bottom: 4px; }
+.m-meetup-ticket .m-meetup-buy-glass { width: 100%; justify-content: center; }
+.m-meetup-ticket-error { margin-top: 10px; color: var(--m-danger); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.m-meetup-ticket-terms { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--m-border); color: var(--m-muted); font-size: 12px; line-height: 1.5; text-wrap: pretty; }
+.m-meetup-ticket[data-state='booked'] .m-meetup-ticket-icon { background: var(--mm-brand); color: var(--mm-brand-ink); }
+.m-meetup-ticket[data-state='booked'] .m-meetup-ticket-head p { color: var(--m-text); font-weight: 500; }
+.m-meetup-ticket-rows dd { font-variant-numeric: tabular-nums; }
+.m-meetup-sales { padding: 18px 20px; border-radius: var(--m-radius-feature); border: 1px dashed var(--m-track); background: var(--m-bg); }
+.m-meetup-sales-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.m-meetup-sales-head h2 { font-size: 16px; font-weight: 600; }
+.m-meetup-sales-head span { color: var(--m-muted); font-size: 11px; }
+.m-meetup-sales-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.m-meetup-sales-stats dt { color: var(--m-muted); font-size: 11px; }
+.m-meetup-sales-stats dd { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.m-meetup-sales-note { margin-top: 10px; color: var(--m-muted); font-size: 12px; line-height: 1.5; text-wrap: pretty; }
+.m-meetup-sales-note[data-alert='true'] { color: var(--m-text); font-weight: 500; }
+.m-meetup-sales-list { margin: 10px 0 0; padding: 0; list-style: none; max-height: 240px; overflow-y: auto; }
+.m-meetup-sales-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--m-border); font-size: 13px; }
+.m-meetup-sales-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-meetup-sales-list time { flex: none; color: var(--m-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.m-meetup-sales-empty, .m-meetup-sales-meta { margin-top: 10px; color: var(--m-muted); font-size: 12px; }
+.m-meetup-sales-meta { overflow-wrap: anywhere; }
