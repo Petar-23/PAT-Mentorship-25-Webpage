@@ -8,7 +8,8 @@ import { getMentorshipDashboardData } from '@/lib/mentorship-dashboard'
 import { getMentorshipAccessState } from '@/lib/mentorship-access'
 import { MentorshipHomeContent } from '@/components/mentorship/home-content'
 import { SeeheimMeetupCard } from '@/components/mentorship/seeheim-meetup'
-import { canPreviewSeeheimMeetup } from '@/lib/seeheim-meetup.mjs'
+import { canSeeSeeheimMeetup, isSeeheimMeetupUpcoming, seeheimMeetupEnv } from '@/lib/seeheim-meetup.mjs'
+import { getSeeheimTicketOverview } from '@/lib/seeheim-tickets'
 import { Sidebar } from '@/components/Sidebar'
 import { getIsAdmin } from '@/lib/authz'
 import { auth } from '@clerk/nextjs/server'
@@ -75,12 +76,17 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
   const create = typeof resolvedParams.create === 'string' ? resolvedParams.create : undefined
   const openCreateCourseModal = create === '1' || create === 'true'
 
-  const showMeetup = canPreviewSeeheimMeetup({
-    userId, isAdmin, vercelEnv: process.env.VERCEL_ENV,
-    nodeEnv: process.env.NODE_ENV, localPreview: process.env.SEEHEIM_MEETUP_PREVIEW,
-  })
-  // Same private hotel illustration as the event page, only read after the preview gate.
+  const meetupEnv = seeheimMeetupEnv()
+  // The card disappears the day after the meetup.
+  const showMeetup = isSeeheimMeetupUpcoming() && canSeeSeeheimMeetup({ userId, isAdmin, ...meetupEnv })
+  // Same private hotel illustration as the event page, only read after the gate.
   const meetupImage = showMeetup ? process.env.SEEHEIM_CAMPUS_ILLUSTRATION_WEBP : undefined
+  const meetupBooked = showMeetup && userId
+    ? await getSeeheimTicketOverview(userId).then(overview => overview.ownStatus === 'paid').catch(error => {
+      console.error('[seeheim] ticket status for dashboard failed:', error)
+      return false
+    })
+    : false
 
   return (
     <div className="m-workspace">
@@ -90,7 +96,8 @@ export default async function MentorshipDashboard({ searchParams = Promise.resol
       </div>
       <div className="m-page-scroll">
         <MentorshipHomeContent {...learning}
-          meetup={showMeetup ? <SeeheimMeetupCard campusImageSrc={meetupImage ? `data:image/webp;base64,${meetupImage}` : undefined} /> : null}
+          meetup={showMeetup ? <SeeheimMeetupCard campusImageSrc={meetupImage ? `data:image/webp;base64,${meetupImage}` : undefined}
+            preview={meetupEnv.publicFlag !== '1'} booked={meetupBooked} /> : null}
           onboarding={!onboardingExpired && onboardingVideoId ? <div className="mb-6"><OnboardingWelcomeCard
             key={onboardingVideoId} videoId={onboardingVideoId} expiresAtLabel={onboardingExpiryLabel} /></div> : null}
         />

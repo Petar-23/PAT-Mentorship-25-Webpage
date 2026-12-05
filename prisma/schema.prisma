@@ -402,3 +402,25 @@ model Page {
 
   @@index([order, createdAt])
 }
+
+// Einmalige Event-Tickets (z. B. Seeheim-Meetup). Ein Platz gilt erst als gebucht, wenn der
+// Stripe-Webhook die Zahlung bestätigt (status "paid"). "pending" hält den Platz bis expiresAt.
+model EventTicket {
+  id                    String    @id @default(uuid())
+  eventSlug             String
+  userId                String
+  email                 String
+  status                String // pending | paid | expired | refunded
+  stripeSessionId       String?   @unique
+  checkoutUrl           String?
+  stripePaymentIntentId String?   @unique
+  amountTotal           Int?
+  currency              String?
+  expiresAt             DateTime
+  paidAt                DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([eventSlug, status])
+  @@index([eventSlug, userId])
+}
