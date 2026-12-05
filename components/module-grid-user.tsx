@@ -4,6 +4,7 @@ import { MagnifyingGlass, SquaresFour, ListBullets } from '@/components/mentorsh
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ModuleCardUser } from './module-card-user'
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 
 type Props = {
   modules: Array<{
@@ -101,10 +102,12 @@ export function ModuleGridUser({
         </label>
         <div className="m-view-options">
           <p aria-live="polite">{search ? `${visibleModules.length} Treffer` : `${modules.length} ${modules.length === 1 ? 'Modul' : 'Module'}`}</p>
-          <div className="m-view-control" data-view={selectedView} role="group" aria-label="Modulansicht">
-            <button type="button" aria-label="Kachelansicht" title="Kachelansicht" aria-pressed={selectedView === 'grid'} onClick={() => changeView('grid')}><SquaresFour /></button>
-            <button type="button" aria-label="Listenansicht" title="Listenansicht" aria-pressed={selectedView === 'list'} onClick={() => changeView('list')}><ListBullets /></button>
-          </div>
+          <GlassTabs aria-label="Modulansicht" size="lg" className="m-glass-view-control" highlightClassName="m-glass-highlight"
+            value={selectedView} onValueChange={view => { void changeView(view) }}
+            options={[
+              { value: 'grid', label: '', icon: <SquaresFour aria-hidden="true" />, 'aria-label': 'Kachelansicht' },
+              { value: 'list', label: '', icon: <ListBullets aria-hidden="true" />, 'aria-label': 'Listenansicht' },
+            ]} />
         </div>
       </div>
       <div ref={gridRef} className={visibleModules.length ? 'm-module-grid' : 'm-empty'} data-view={view} data-present={presentCards} role={visibleModules.length ? undefined : 'status'}>

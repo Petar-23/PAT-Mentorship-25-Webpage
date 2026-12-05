@@ -9,6 +9,7 @@ import { getSidebarData } from '@/lib/sidebar-data'
 import { MobileCoursesDrawer } from '@/components/mobile-courses-drawer'
 import { mentorshipSans, mentorshipSerif } from './fonts'
 import './mentorship.css'
+import './liquid-glass.css'
 
 export default async function CoursesLayout({ children }: { children: ReactNode }) {
   const { userId, sessionClaims } = await auth()
