@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Script from 'next/script'
 import { Button } from '@/components/ui/button'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useToast } from '@/hooks/use-toast'
 
 const LessonShowNotes = dynamic(() => import('./mentorship/lesson-show-notes').then((mod) => mod.LessonShowNotes))
@@ -951,8 +952,10 @@ export function VideoPlayer({
               </DropdownMenu>
             ) : !isAdmin && activeVideo ? (
               <div className="m-lesson-buttons">
-                <Button
-                  variant="outline"
+                <GlassButton
+                  size="lg"
+                  iconPosition="start"
+                  icon={<Check aria-hidden="true" />}
                   aria-pressed={activeVideoWatched}
                   aria-label={activeVideoWatched ? 'Als nicht abgeschlossen markieren' : 'Als abgeschlossen markieren'}
                   onClick={async () => {
@@ -973,21 +976,21 @@ export function VideoPlayer({
                     }
                   }}
                   disabled={isSavingWatched}
-                  className="w-full"
+                  className="m-glass-lesson-button"
                 >
-                  <Check aria-hidden="true" />
                   {isSavingWatched ? 'Wird gespeichert…' : activeVideoWatched ? 'Abgeschlossen' : 'Abschließen'}
-                </Button>
+                </GlassButton>
 
-                <Button
-                  variant="default"
+                <GlassButton
+                  material="tinted"
+                  size="lg"
+                  icon={<ArrowRight aria-hidden="true" />}
                   onClick={onNextVideo}
                   disabled={!onNextVideo || nextVideoDisabled}
-                  className="w-full"
+                  className="m-glass-primary m-glass-lesson-button"
                 >
                   Nächste Lektion
-                  <ArrowRight aria-hidden="true" />
-                </Button>
+                </GlassButton>
               </div>
             ) : null}
           </div>

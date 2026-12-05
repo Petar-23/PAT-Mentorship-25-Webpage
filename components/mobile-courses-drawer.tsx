@@ -7,7 +7,7 @@ import { useRef, type PointerEvent } from 'react'
 import { useMentorshipMobileNavigation, useMentorshipTheme } from "@/components/mentorship/shell"
 import { SidebarUser } from "@/components/sidebar-user"
 
-import { Button } from "@/components/ui/button"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 import { SlideOver, SlideOverContent, SlideOverTrigger } from "@/components/ui/slide-over"
 
 const SidebarAdmin = dynamic(() => import('./sidebar-admin').then(module => module.SidebarAdmin), { ssr: false })
@@ -88,9 +88,8 @@ export function MobileCoursesDrawer({
   return (
     <SlideOver open={open} onOpenChange={setOpen}>
       <SlideOverTrigger asChild>
-        <Button variant="ghost" size="icon" className="m-menu-trigger" aria-label="Mentorship-Menü öffnen" title="Mentorship-Menü öffnen" disabled={!container}>
-          <List className="h-5 w-5" aria-hidden="true" />
-        </Button>
+        <GlassButton className="m-glass-icon" aria-label="Mentorship-Menü öffnen" title="Mentorship-Menü öffnen" disabled={!container}
+          icon={<List aria-hidden="true" />} />
       </SlideOverTrigger>
       <SlideOverContent container={container} side="left" title="Mentorship-Menü" aria-describedby={undefined} data-theme={theme} overlayClassName="m-drawer-overlay"
         onPointerDownCapture={startSwipe} onPointerMoveCapture={moveSwipe} onPointerUpCapture={endSwipe}

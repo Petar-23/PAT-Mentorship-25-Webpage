@@ -1,0 +1,33 @@
+/* Liquid Glass für Bedienelemente der Mentorship (components/liquid-glass, WebGL2).
+   Glas nur für Steuerung: Kopfzeile, Hauptaktionen, Ansicht-Umschalter. Inhalte bleiben im PAT-Look.
+   Ohne WebGL2 (oder vor dem ersten Bild) zeigen die Komponenten ihren eigenen Milchglas-Fallback. */
+
+/* Runde Icon-Buttons in der Kopfzeile: 40 px Glas, Abstand ≥ 12 px, sonst verschmelzen sie wie Tropfen. */
+.m-app .m-topbar-actions { gap: 12px; }
+.m-app .m-topbar-leading { gap: 12px; }
+.m-app .m-glass-icon { width: 40px; padding: 0; color: var(--m-text); }
+.m-app .m-glass-icon svg { width: 18px; height: 18px; }
+.m-app .m-glass-icon .m-appearance-symbol { width: 18px; height: 18px; }
+.m-app .m-glass-admin { font-weight: 500; }
+
+/* Hauptaktion: getöntes Glas nimmt seine Farbe aus dem eigenen Hintergrund (PAT-Akzent). */
+.m-glass-primary { background: var(--m-accent); color: var(--m-on-accent); }
+.m-app .m-glass-primary, .m-app .m-glass-secondary { font-weight: 500; }
+.m-app .m-resume-actions { gap: 10px; }
+
+/* Lektion: zwei gleich breite Buttons. */
+.m-app .m-lesson-buttons > .m-glass-lesson-button { flex: 1; min-width: 0; }
+
+/* Ansicht Kacheln/Liste: Glas-Linse statt eigener Schiebe-Pille. */
+.m-app .m-glass-view-control { background: var(--m-hover); }
+.m-app .m-glass-highlight { background: var(--m-surface); box-shadow: 0 1px 3px #0000001a; }
+.m-app.dark .m-glass-highlight { background: #faf9f526; }
+
+@media (max-width: 1279px) {
+  .m-app .m-glass-icon.m-sidebar-toggle { display: none; }
+}
+@media (max-width: 639px) {
+  .m-app .m-glass-admin { display: none; }
+  .m-app .m-resume-actions > [data-glass-host] { width: 100%; }
+  .m-app .m-lesson-buttons > .m-glass-lesson-button { min-width: 136px; }
+}

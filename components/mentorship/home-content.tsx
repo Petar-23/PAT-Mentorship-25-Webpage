@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress'
 import { formatLearningDuration } from '@/lib/mentorship-learning'
 import type { CourseLearningProgress, LearningTarget, NewLearningContent } from '@/lib/mentorship-learning'
 import { MentorshipWelcomeName } from './welcome-name'
+import { GlassButton } from '@/components/liquid-glass/glass-button'
 
 type Props = {
   courses: CourseLearningProgress[]
@@ -46,8 +47,12 @@ function LearningCard({ target }: { target: LearningTarget }) {
         <p>{target.completedLessons} von {target.totalLessons} Lektionen abgeschlossen</p>
       </div> : null}
       <div className="m-resume-actions">
-        <Link href={href} className="m-primary-link" prefetch={false}>{action}<ArrowRight aria-hidden="true" /></Link>
-        {isLesson ? <Link href={target.reason === 'start' ? courseHref : moduleHref ?? courseHref} className="m-text-link" prefetch={false}>{target.reason === 'start' ? 'Kursübersicht' : 'Modulübersicht'}</Link> : null}
+        <GlassButton asChild material="tinted" size="lg" className="m-glass-primary" icon={<ArrowRight aria-hidden="true" />}>
+          <Link href={href} prefetch={false}>{action}</Link>
+        </GlassButton>
+        {isLesson ? <GlassButton asChild size="lg" className="m-glass-secondary">
+          <Link href={target.reason === 'start' ? courseHref : moduleHref ?? courseHref} prefetch={false}>{target.reason === 'start' ? 'Kursübersicht' : 'Modulübersicht'}</Link>
+        </GlassButton> : null}
       </div>
     </div>
     <div className="m-resume-art" aria-hidden="true">
