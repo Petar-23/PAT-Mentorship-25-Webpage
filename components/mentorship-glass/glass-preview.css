@@ -1,0 +1,48 @@
+/* Prototyp: Liquid Glass im Mentorship-Bereich. Nur Layout und Farben der Glas-Bedienelemente,
+   die Inhalte nutzen weiter mentorship.css. */
+.g-app .g-topbar { gap: 16px; }
+.g-app .g-search { flex: 1; max-width: 440px; display: flex; justify-content: center; }
+.g-app .g-icon { width: 40px; padding: 0; }
+.g-app .g-icon svg { width: 18px; height: 18px; }
+.g-app .g-avatar { font-size: 12px; letter-spacing: .02em; }
+.g-app .g-admin { font-weight: 500; }
+.g-app .g-accent { background: var(--m-accent); color: var(--m-on-accent); }
+.g-app .g-resume-actions { gap: 10px; }
+.g-app .g-art-play { position: absolute; inset: 0; display: grid; place-items: center; }
+.g-app .g-art-play [data-glass-host] { width: 64px; padding: 0; }
+.g-app .g-section-heading { align-items: center; }
+.g-app .g-tab-highlight { background: var(--m-surface); box-shadow: 0 1px 3px #0000001a; }
+.g-app.dark .g-tab-highlight { background: #ffffff26; }
+.g-app .g-mobile-only { display: none; }
+.g-app .g-tabbar { display: none; }
+.g-dialog { width: min(400px, calc(100vw - 32px)); padding: 24px; border-radius: 28px; font-family: var(--m-font-ui); }
+.g-dialog-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.g-dialog-text { font-size: 14px; line-height: 1.45; opacity: .75; margin-bottom: 16px; }
+.g-dialog-rows { display: grid; gap: 4px; margin-bottom: 20px; }
+.g-dialog-rows button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-size: 14px; text-align: left; background: color-mix(in srgb, currentColor 7%, transparent); }
+.g-dialog-rows svg { width: 18px; height: 18px; }
+@media (max-width: 639px) {
+  .g-app .g-desktop-only { display: none; }
+  .g-app .g-mobile-only { display: inline-flex; }
+  .g-app .g-topbar { padding: 0 12px; }
+  .g-app .m-topbar-actions { gap: 14px; }
+  .g-app .m-topbar-leading { gap: 14px; }
+  .g-app .g-page-scroll { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .g-app .m-resume .g-resume-actions [data-glass-host] { flex: 1; }
+  .g-app .g-tabbar { display: flex; justify-content: center; position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; pointer-events: none; }
+  .g-app .g-tabbar-card { pointer-events: auto; padding: 5px; }
+  .g-app .g-tabbar [role='radiogroup'] { background: transparent; padding: 0; gap: 0; }
+  .g-app .g-tabbar [role='radio'] { flex-direction: column; height: 54px; width: 80px; padding: 0; gap: 3px; font-size: 10.5px; font-weight: 600; }
+  .g-app .g-tabbar [role='radio'] svg { width: 22px; height: 22px; }
+}
+.g-app .g-search input { background: transparent; border: 0; box-shadow: none; }
+
+/* Tailwind-v3-Brücke: Liquid Glass ist für Tailwind v4 geschrieben. Diese v4-Klassen erzeugt unser
+   Tailwind 3 nicht, deshalb hier von Hand (Dialog-Abdunklung, CSS-Fallback ohne WebGL2, Popup-Ursprung). */
+.bg-black\/\(--glass-dialog-dim\) { background-color: color-mix(in srgb, #000 var(--glass-dialog-dim), transparent); }
+.bg-white\/\(--glass-card-tint\) { background-color: color-mix(in srgb, #fff var(--glass-card-tint), transparent); }
+.dark .dark\:bg-\[\#282828\]\/\(--glass-card-tint-dark\) { background-color: color-mix(in srgb, #282828 var(--glass-card-tint-dark), transparent); }
+.backdrop-blur-\(--glass-card-blur\) { backdrop-filter: blur(var(--glass-card-blur)); -webkit-backdrop-filter: blur(var(--glass-card-blur)); }
+.bg-current\/10 { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.hover\:bg-current\/15:hover { background-color: color-mix(in srgb, currentColor 15%, transparent); }
+.origin-\(--transform-origin\) { transform-origin: var(--transform-origin); }

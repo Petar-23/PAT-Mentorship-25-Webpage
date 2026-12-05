@@ -91,7 +91,7 @@ export function Navbar() {
   const pathname = usePathname()
   const postCheckoutRef = useRef(false)
 
-  const isMentorship = pathname?.startsWith('/mentorship')
+  const isMentorship = pathname?.startsWith('/mentorship') || pathname === '/glass-preview'
   // Seiten mit eigener Kopfzeile: Mitgliederbereich und die Landingpage auf der Startseite
   const hasOwnHeader = isMentorship || pathname === '/'
   // Prop-Firm-Rechner (DE und EN) bringt die Kopfzeile der Landing mit
