@@ -72,19 +72,7 @@ export function MentorshipHomeContent({ courses, continueLearning, newContent, o
     {!courses.length ? <p className="m-dashboard-empty">Deine Kurse erscheinen hier, sobald sie verfügbar sind.</p> : <div className="m-home-columns">
       <section aria-labelledby="courses-heading">
         <div className="m-section-heading"><h2 id="courses-heading">Kurse</h2></div>
-        {courses.map(course => {
-          const completed = course.totalLessons > 0 && course.completedLessons === course.totalLessons
-          const moduleLabel = `${course.modulesLength} ${course.modulesLength === 1 ? 'Modul' : 'Module'}`
-          const progressLabel = completed ? 'Abgeschlossen' : course.totalLessons === 0 ? 'Lektionen folgen'
-            : course.completedLessons === null ? `${course.totalLessons} Lektionen` : `${course.completedLessons} von ${course.totalLessons} Lektionen abgeschlossen`
-          return <Link key={course.id} href={`/mentorship/${course.id}`} prefetch={false} className="m-content-row" data-completed={completed}>
-            <div>
-              <h3>{completed ? <Check aria-hidden="true" /> : null}{course.name}</h3>
-              <p>{progressLabel} · {moduleLabel}</p>
-              {!completed && course.totalLessons > 0 && course.percent !== null ? <div className="m-course-progress"><Progress value={course.percent} aria-label={`Fortschritt im Kurs ${course.name}`} /></div> : null}
-            </div>
-          </Link>
-        })}
+        <MentorshipCourseList courses={courses} />
       </section>
       {newContent.length ? <section aria-labelledby="latest-heading">
         <div className="m-section-heading"><h2 id="latest-heading">Neue Lektionen</h2><span>Hinzugefügt</span></div>
@@ -97,5 +85,33 @@ export function MentorshipHomeContent({ courses, continueLearning, newContent, o
         </Link>)}
       </section> : null}
     </div>}
+  </div>
+}
+
+export function MentorshipCourseList({ courses }: { courses: CourseLearningProgress[] }) {
+  return <>{courses.map(course => {
+          const completed = course.totalLessons > 0 && course.completedLessons === course.totalLessons
+          const moduleLabel = `${course.modulesLength} ${course.modulesLength === 1 ? 'Modul' : 'Module'}`
+          const progressLabel = completed ? 'Abgeschlossen' : course.totalLessons === 0 ? 'Lektionen folgen'
+            : course.completedLessons === null ? `${course.totalLessons} Lektionen` : `${course.completedLessons} von ${course.totalLessons} Lektionen abgeschlossen`
+          return <Link key={course.id} href={`/mentorship/${course.id}`} prefetch={false} className="m-content-row" data-completed={completed}>
+            <div>
+              <h3>{completed ? <Check aria-hidden="true" /> : null}{course.name}</h3>
+              <p>{progressLabel} · {moduleLabel}</p>
+              {!completed && course.totalLessons > 0 && course.percent !== null ? <div className="m-course-progress"><Progress value={course.percent} aria-label={`Fortschritt im Kurs ${course.name}`} /></div> : null}
+            </div>
+          </Link>
+  })}</>
+}
+
+export function MentorshipCoursesContent({ courses }: { courses: CourseLearningProgress[] }) {
+  return <div className="m-page">
+    <div className="m-page-header"><div>
+      <p className="m-eyebrow">Kurse</p>
+      <h1 className="m-page-title">Alle Kurse</h1>
+    </div></div>
+    {!courses.length ? <p className="m-dashboard-empty">Deine Kurse erscheinen hier, sobald sie verfügbar sind.</p> : <section aria-label="Kurse" className="m-courses-list">
+      <MentorshipCourseList courses={courses} />
+    </section>}
   </div>
 }

@@ -1,14 +1,14 @@
 'use client'
 
 import { Sun, Moon, SidebarSimple } from '@/components/mentorship/icons'
-import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { UserButton, useUser } from '@clerk/nextjs'
 import { Cookie } from '@phosphor-icons/react/dist/ssr/Cookie'
 import { openCookieSettings } from '@/lib/cookie-consent-client'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { MentorshipTabBar } from '@/components/mentorship/tab-bar'
 
 export type MentorshipTheme = 'light' | 'dark'
@@ -42,6 +42,14 @@ export function MentorshipShell({ children, headerNavigation, headerStatus, init
   const pathname = usePathname() ?? ''
   // Lektionen brauchen die volle Höhe für Video und Steuerung: dort bleibt das Menü in der Kopfzeile.
   const showTabBar = !pathname.startsWith('/mentorship/modul/')
+  const router = useRouter()
+  const previousPath = useRef(pathname)
+  useEffect(() => {
+    // Die Tab-Leiste lädt ihre Seiten vor. Nach einer Lektion hat sich der Fortschritt geändert:
+    // dann die vorgeladenen Seiten verwerfen, damit Übersicht und Kurse den neuen Stand zeigen.
+    if (previousPath.current.startsWith('/mentorship/modul/') && !pathname.startsWith('/mentorship/modul/')) router.refresh()
+    previousPath.current = pathname
+  }, [pathname, router])
   const isAdmin = user?.organizationMemberships?.some(membership => membership.role === 'org:admin')
 
   useEffect(() => {
