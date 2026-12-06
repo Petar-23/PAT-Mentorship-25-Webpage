@@ -7,7 +7,7 @@ const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR
 const day = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })
 
 export function SeeheimSalesPanel({ overview }: { overview: Overview }) {
-  const overHotel = overview.sold >= overview.hotelBooked
+  const ticketsLeft = Math.max(0, overview.guestCapacity - overview.sold - overview.pending)
   return (
     <section className="m-meetup-sales" aria-labelledby="seeheim-sales-title">
       <div className="m-meetup-sales-head">
@@ -19,10 +19,9 @@ export function SeeheimSalesPanel({ overview }: { overview: Overview }) {
         <div><dt>Umsatz brutto</dt><dd>{money.format(overview.revenueCents / 100)}</dd></div>
         <div><dt>Im Checkout</dt><dd>{overview.pending}</dd></div>
       </dl>
-      <p className="m-meetup-sales-note" data-alert={overHotel}>
-        {overHotel
-          ? `${overview.sold} Tickets, beim Hotel sind ${overview.hotelBooked} Personen gebucht. Bitte die neue Zahl an Lufthansa Seeheim melden (bis 29.01.).`
-          : `Beim Hotel sind ${overview.hotelBooked} Personen gebucht, noch ${overview.hotelBooked - overview.sold} bis zur Grenze.`}
+      <p className="m-meetup-sales-note" data-alert={ticketsLeft === 0}>
+        {overview.hotelBooked} Personen beim Hotel, davon {overview.hosts} Gastgeber.{' '}
+        {ticketsLeft === 0 ? 'Derzeit keine freien Gästetickets.' : `Noch ${ticketsLeft} freie Gästetickets.`}
       </p>
       {overview.buyers.length ? <ol className="m-meetup-sales-list" role="list">
         {overview.buyers.map(buyer => <li key={buyer.id}>

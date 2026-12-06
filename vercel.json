@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "cortana/seeheim-checkout-fix": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/mentorship-announcements",
