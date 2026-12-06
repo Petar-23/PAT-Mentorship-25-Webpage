@@ -5,12 +5,12 @@ import { prisma, withPrismaRetry } from '@/lib/prisma'
 import { stripe } from '@/lib/stripe'
 import {
   SEEHEIM_EVENT_SLUG, SEEHEIM_HOTEL_BOOKED_PEOPLE, SEEHEIM_MEETUP_PATH, SEEHEIM_PRICE_LOOKUP_KEY, SEEHEIM_TICKET_PRICE_CENTS, SEEHEIM_SEAT_HOLD_MINUTES, SEEHEIM_TICKET_PRODUCT,
-  SEEHEIM_SALES_END, SEEHEIM_TICKET_TERMS, isSeeheimSaleOpen, seeheimMeetupEnv, seeheimPriceLabel, seeheimTicketState,
+  SEEHEIM_SALES_END, SEEHEIM_TICKET_TERMS, SEEHEIM_HOSTS, isSeeheimSaleOpen, seeheimCheckoutExpiry, seeheimMeetupEnv, seeheimPriceLabel, seeheimTicketState,
 } from '@/lib/seeheim-meetup.mjs'
 import type { SeeheimTicketView } from '@/components/mentorship/seeheim-ticket-panel'
 
 // Seeheim-Ticket: einmalige Zahlung (kein Abo). Ablauf:
-// 1. Checkout-Start hält einen Platz (status "pending", 31 Minuten) unter einer Transaktionssperre,
+// 1. Checkout-Start hält einen Platz (status "pending", 36 Minuten) unter einer Transaktionssperre,
 //    damit nie mehr Plätze vergeben werden als SEEHEIM_MEETUP_CAPACITY.
 // 2. Erst checkout.session.completed mit payment_status "paid" bucht den Platz (status "paid").
 //    Die Rückkehr vom Checkout allein bucht nichts.
@@ -80,7 +80,7 @@ export async function getSeeheimSalesOverview() {
     priceStatus = { error: error instanceof Error ? error.message : 'Stripe nicht erreichbar' }
   }
   return {
-    sold: paid.length, pending, refunded, hotelBooked: SEEHEIM_HOTEL_BOOKED_PEOPLE,
+    sold: paid.length, pending, refunded, hotelBooked: SEEHEIM_HOTEL_BOOKED_PEOPLE, hosts: SEEHEIM_HOSTS, guestCapacity: seeheimMeetupEnv().capacity,
     revenueCents: paid.reduce((sum, ticket) => sum + (ticket.amountTotal ?? 0), 0),
     buyers: paid.map(ticket => ({ id: ticket.id, email: ticket.email, paidAt: ticket.paidAt?.toISOString() ?? null })),
     price: priceStatus,
@@ -99,7 +99,7 @@ export async function getSeeheimTicketOverview(userId: string) {
     prisma.eventTicket.count({ where: activeSeat(now) }),
     prisma.eventTicket.findFirst({
       where: { ...activeSeat(now), userId },
-      orderBy: [{ status: 'desc' }, { createdAt: 'desc' }], // "pending" < "paid", so a paid ticket wins
+      orderBy: [{ status: 'asc' }, { createdAt: 'desc' }], // "paid" sorts before "pending".
     }),
   ]), { label: 'Seeheim ticket overview' })
   return {
@@ -113,7 +113,7 @@ export async function getSeeheimTicketOverview(userId: string) {
 
 export type SeeheimCheckoutResult =
   | { ok: true; url: string }
-  | { ok: false; reason: 'closed' | 'soldOut' | 'alreadyBooked' }
+  | { ok: false; reason: 'closed' | 'soldOut' | 'alreadyBooked' | 'preparing' }
 
 export async function startSeeheimCheckout(userId: string, email: string): Promise<SeeheimCheckoutResult> {
   const config = seeheimMeetupEnv()
@@ -124,13 +124,19 @@ export async function startSeeheimCheckout(userId: string, email: string): Promi
   if (!baseUrl) throw new Error('Missing NEXT_PUBLIC_APP_URL environment variable')
   const capacity = config.capacity
 
-  const now = new Date()
   const hold = await prisma.$transaction(async tx => {
     // One lock per event: concurrent checkouts queue here, so the count below cannot oversell.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${SEEHEIM_EVENT_SLUG}))`
-    const own = await tx.eventTicket.findFirst({ where: { ...activeSeat(now), userId }, orderBy: { createdAt: 'desc' } })
+    const now = new Date()
+    if (!isSeeheimSaleOpen({ ...config, now })) return { kind: 'refused' as const, reason: 'closed' as const }
+    const own = await tx.eventTicket.findFirst({ where: { ...activeSeat(now), userId }, orderBy: [{ status: 'asc' }, { createdAt: 'desc' }] })
     if (own?.status === 'paid') return { kind: 'refused' as const, reason: 'alreadyBooked' as const }
-    if (own?.status === 'pending' && own.checkoutUrl) return { kind: 'resume' as const, url: own.checkoutUrl }
+    if (own?.status === 'pending') {
+      if (own.checkoutUrl && own.expiresAt && own.expiresAt.getTime() > now.getTime() + 61_000) {
+        return { kind: 'resume' as const, url: own.checkoutUrl }
+      }
+      return { kind: 'refused' as const, reason: 'preparing' as const }
+    }
     const taken = await tx.eventTicket.count({ where: activeSeat(now) })
     if (capacity && taken >= capacity) return { kind: 'refused' as const, reason: 'soldOut' as const }
     const ticket = await tx.eventTicket.create({ data: {
@@ -144,10 +150,17 @@ export async function startSeeheimCheckout(userId: string, email: string): Promi
   if (hold.kind === 'resume') return { ok: true, url: hold.url }
 
   const metadata = { product: SEEHEIM_TICKET_PRODUCT, eventSlug: SEEHEIM_EVENT_SLUG, userId, ticketId: hold.ticketId }
+  const expiresAt = seeheimCheckoutExpiry(hold.expiresAt)
+  if (expiresAt === null) {
+    await prisma.eventTicket.update({ where: { id: hold.ticketId }, data: { status: 'expired' } })
+    throw new Error('Seeheim checkout setup exceeded its time budget')
+  }
   let session: Stripe.Checkout.Session
   try {
     session = await stripe.checkout.sessions.create({
       mode: 'payment',
+      // Delayed settlement cannot hold a seat past the checkout window.
+      payment_method_types: ['card'],
       customer_email: email,
       customer_creation: 'always',
       billing_address_collection: 'required',
@@ -155,16 +168,18 @@ export async function startSeeheimCheckout(userId: string, email: string): Promi
       invoice_creation: { enabled: true, invoice_data: { metadata } },
       locale: 'de',
       line_items: [{ price: priceId, quantity: 1 }],
-      // Stripe needs at least 30 minutes; the seat is held one minute longer than the session lives.
-      expires_at: Math.floor(hold.expiresAt.getTime() / 1000) - 60,
+      expires_at: expiresAt,
       payment_intent_data: { metadata, description: 'Ticket PAT Community-Meetup Seeheim, 27.02.2027' },
       ...(SEEHEIM_TICKET_TERMS ? { custom_text: { submit: { message: SEEHEIM_TICKET_TERMS } } } : {}),
       metadata,
       success_url: `${baseUrl}${SEEHEIM_MEETUP_PATH}?checkout=success`,
       cancel_url: `${baseUrl}${SEEHEIM_MEETUP_PATH}?checkout=cancelled`,
-    })
+    }, { idempotencyKey: `seeheim-checkout:${hold.ticketId}` })
   } catch (error) {
-    await prisma.eventTicket.update({ where: { id: hold.ticketId }, data: { status: 'expired' } })
+    // Do not reopen the seat if Stripe might have accepted a timed-out request.
+    if (error && typeof error === 'object' && 'type' in error && error.type === 'StripeInvalidRequestError') {
+      await prisma.eventTicket.update({ where: { id: hold.ticketId }, data: { status: 'expired' } })
+    }
     throw error
   }
   if (!session.url) throw new Error('Stripe returned no checkout url')

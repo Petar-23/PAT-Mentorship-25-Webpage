@@ -11,6 +11,7 @@ const messages = {
   closed: 'Der Ticketverkauf ist noch nicht geöffnet.',
   soldOut: 'Leider sind alle Plätze vergeben.',
   alreadyBooked: 'Du hast bereits ein Ticket.',
+  preparing: 'Dein Checkout wird gerade vorbereitet oder läuft ab. Versuch es gleich noch einmal.',
 } as const
 
 export async function POST() {
