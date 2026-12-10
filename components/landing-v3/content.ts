@@ -155,7 +155,7 @@ export const RISK_NOTE_EN =
  * Adresse von eToro-Mitarbeitern öffentlich zeigen).
  * Auf Wunsch der eToro-Partnerbetreuung (Mail vom 14.10.2026): den Mindestbetrag nur einmal nennen (Angebotskarte) und nicht
  * betonen, dass das Geld als Guthaben bleibt; es geht um Neukunden, die bei eToro auch handeln.
- * Risikohinweise im Wortlaut von eToro (Mail vom 01.10.2026). enabled: false blendet Leiste, Abschnitt und Hinweis im Preis wieder aus.
+ * Risikohinweise im Wortlaut von eToro (Mail vom 01.10.2026). CFD-Quote laut eToro-Compliance (Request 132628, 10.12.2026) auf 55% aktualisiert. enabled: false blendet Leiste, Abschnitt und Hinweis im Preis wieder aus.
  */
 export const ETORO_OFFER = {
   enabled: true,
@@ -167,13 +167,13 @@ export const ETORO_OFFER = {
   // Original-SVG vom eToro-CDN (eToro-PAT-Video-Kit auf der SSD), unverändert
   logo: '/landing/partner/etoro-logo-mint.svg',
   riskPlatform: 'eToro ist eine Multi-Asset-Investmentplattform. Der Wert deiner Investments kann steigen oder fallen. Dein Kapital ist gefährdet.',
-  riskCfd: '51% der Privatkunden-CFD-Konten machen Verluste.',
+  riskCfd: '55% der Privatkunden-CFD-Konten machen Verluste.',
   disclosure: 'Partnerlink: Ich erhalte von eToro eine Vergütung, wenn du über diesen Link ein Konto eröffnest.',
   // Englische Seiten (Prop-Firm-Rechner auf Englisch): dieselben Hinweise auf Englisch. Wortlaut mit eToro abstimmen.
   en: {
     minDeposit: '€50',
     riskPlatform: 'eToro is a multi-asset investment platform. The value of your investments may go up or down. Your capital is at risk.',
-    riskCfd: '51% of retail CFD accounts lose money.',
+    riskCfd: '55% of retail CFD accounts lose money.',
     disclosure: 'Partner link: I receive a commission from eToro if you open an account through this link.',
   },
 } as const
