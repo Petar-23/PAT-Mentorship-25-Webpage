@@ -18,7 +18,7 @@
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control'
 import type { ReactNode } from 'react'
 
-import { GlassLens } from './glass-lens'
+import { useOptionalGlass } from './optional-glass'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }
 
@@ -51,6 +51,7 @@ export function GlassTabs<T extends string>({
   className = '',
   ...aria
 }: GlassTabsProps<T>) {
+  const effects = useOptionalGlass()
   return (
     <SegmentedControl<T>
       aria-label={aria['aria-label']}
@@ -62,7 +63,7 @@ export function GlassTabs<T extends string>({
       data-glass-host=""
       className={`relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
     >
-      <GlassLens value={value} />
+      {effects ? <effects.GlassLens value={value} /> : null}
       {options.map((o) => {
         const selected = o.value === value
         return (
