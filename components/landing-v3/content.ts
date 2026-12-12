@@ -25,23 +25,29 @@ export function checkoutHref(position: CtaPosition) {
 }
 
 export const CTA_LABEL = 'Mentorship starten'
+export const SLIDE_SRC = '/landing/slide-16.jpg'
+export const SLIDE_ALT = 'Zwei-Minuten-Chart des NQ. Die Kerze um 10:30 Uhr läuft in die zuvor bestätigte bullische Fair Value Gap zurück.'
 
 export const NAV_LINKS = [
   { href: '#ablauf', label: 'Ablauf' },
   { href: '#lehrplan', label: 'Lehrplan' },
+  { href: '#woche', label: 'Wochenplan', mobileOnly: true },
+  { href: '#bereich', label: 'Einblicke' },
   { href: '#stimmen', label: 'Stimmen' },
+  { href: '#petar', label: 'Über Petar', mobileOnly: true },
   { href: '#preis', label: 'Preis' },
   { href: '#fragen', label: 'Fragen' },
 ] as const
 
+export const PRICE_LABEL = `${MENTORSHIP_CONFIG.price} €`
 export const ASSURE = {
-  title: 'Monatlich kündbar.',
-  detail: 'Einstieg jederzeit, alle Lektionen inklusive.',
-  short: 'Einstieg jederzeit',
+  title: `${PRICE_LABEL} pro Monat`,
+  detail: 'Inkl. MwSt. · Monatlich kündbar',
+  short: 'Monatlich kündbar',
 } as const
 
 /** Fallback, falls Whop beim Rendern nicht erreichbar oder nicht konfiguriert ist (Stand 25.09.2026). */
-export const WHOP_FALLBACK = { count: 58, average: 5 } as const
+export const WHOP_FALLBACK = { count: 58, average: 5, asOf: '25.09.2026' } as const
 export const WHOP_URL = 'https://whop.com/price-action-trader-mentorship-24-d9/pat-mentorship-2025/'
 export const YOUTUBE_URL = 'https://www.youtube.com/@PriceActionTrader_Petar'
 export const CONTACT_EMAIL = 'kontakt@price-action-trader.de'
@@ -49,8 +55,6 @@ export const CONTACT_EMAIL = 'kontakt@price-action-trader.de'
 export function formatRating(average: number) {
   return new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(average)
 }
-
-export const PRICE_LABEL = `${MENTORSHIP_CONFIG.price} €`
 
 export const PHASES = [
   {

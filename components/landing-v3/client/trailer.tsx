@@ -2,8 +2,7 @@
 
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-type NetworkInformationLike = { saveData?: boolean }
+import { shouldConserveResources } from '@/lib/device-resources'
 
 const TRAILER_SRC = '/landing/trailer-v4.mp4'
 const POSTER_SRC = '/landing/poster-v4.jpg'
@@ -34,9 +33,15 @@ export function Trailer() {
     video.muted = true
     video.defaultMuted = true
 
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection
-    heldRef.current = calm || connection?.saveData === true
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    heldRef.current = motion.matches || shouldConserveResources()
+    const onPreference = () => {
+      if (motion.matches) {
+        heldRef.current = true
+        video.pause()
+      }
+    }
+    motion.addEventListener('change', onPreference)
 
     let visible = false
     let loaded = document.readyState === 'complete'
@@ -60,7 +65,7 @@ export function Trailer() {
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver(
         (entries) => {
-          visible = entries[0]?.isIntersecting ?? false
+          visible = (entries[0]?.intersectionRatio ?? 0) >= 0.25
           if (visible) maybePlay()
           else video.pause()
         },
@@ -68,8 +73,8 @@ export function Trailer() {
       )
       observer.observe(video)
     } else {
-      visible = true
-      maybePlay()
+      // Ohne Sichtbarkeitssignal startet nur ein bewusster Klick den Trailer.
+      heldRef.current = true
     }
 
     const onVisibility = () => {
@@ -80,6 +85,7 @@ export function Trailer() {
 
     return () => {
       observer?.disconnect()
+      motion.removeEventListener('change', onPreference)
       window.removeEventListener('load', onLoad)
       document.removeEventListener('visibilitychange', onVisibility)
       video.removeEventListener('play', sync)

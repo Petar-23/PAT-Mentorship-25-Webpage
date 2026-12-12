@@ -23,9 +23,7 @@ export function MobileBuyBar({ href, source, label, note, detail }: MobileBuyBar
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
     const hero = document.querySelector('.pat-lf .hero')
-    const blocks = [document.getElementById('offer'), document.querySelector('.pat-lf .final')].filter(
-      (el): el is Element => el !== null
-    )
+    const blocks = document.querySelectorAll('.pat-lf #preis, .pat-lf .final, .pat-lf .foot')
     const heroObserver = new IntersectionObserver((entries) => {
       const entry = entries[0]
       if (!entry) return

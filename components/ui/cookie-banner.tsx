@@ -28,9 +28,9 @@ const decisionButtonClass = `h-10 w-full px-5 sm:w-auto sm:min-w-[9.5rem] bg-sla
 
 const settingsButtonClass = `col-span-2 h-10 w-full px-5 sm:col-span-1 sm:w-auto border-slate-700 bg-transparent text-white shadow-none hover:bg-slate-800 hover:text-white ${focusRing}`
 
-// Kompakte Fassung (Rechner-Seiten): wieder dieselbe Klasse für beide Entscheidungen, 44 px hoch für den Daumen.
-const compactDecisionClass = `h-11 w-full px-2 text-[12.5px] sm:w-auto sm:min-w-[8.5rem] sm:px-4 bg-slate-100 text-slate-950 shadow-none hover:bg-white ${focusRing}`
-const compactSettingsClass = `h-11 w-full px-2 text-[12.5px] sm:w-auto sm:px-4 border-slate-700 bg-transparent text-white shadow-none hover:bg-slate-800 hover:text-white ${focusRing}`
+// Kompakte Fassung für die Startseite und die Rechner, 44 px hoch für beide Entscheidungen.
+const compactDecisionClass = `h-11 w-full whitespace-normal px-1 text-[12.5px] leading-tight sm:w-auto sm:min-w-[8.5rem] sm:px-4 bg-slate-100 text-slate-950 shadow-none hover:bg-white ${focusRing}`
+const compactSettingsClass = `h-11 w-full whitespace-normal px-1 text-[12.5px] leading-tight sm:w-auto sm:px-4 border-slate-700 bg-transparent text-white shadow-none hover:bg-slate-800 hover:text-white ${focusRing}`
 
 /**
  * Texte der kompakten Fassung. Erste Ebene: Zwecke, Dienste, USA-Übermittlung, Widerruf. „Mehr“ zeigt den vollen Text
@@ -44,7 +44,9 @@ const COMPACT_TEXT = {
     more: 'Mehr',
     less: 'Weniger',
     full:
-      'Notwendige Cookies halten die Website am Laufen, etwa für die Anmeldung. Mit deiner Einwilligung nutzen wir zusätzlich Google Analytics, Microsoft Clarity, Vercel Web Analytics und Vercel Speed Insights zur Analyse sowie Google Ads, um den Erfolg unserer Werbung zu messen und Werbung zu personalisieren. Dabei können Daten in die USA übertragen werden. Du kannst deine Auswahl jederzeit ändern oder widerrufen: auf dieser Seite unten unter „Cookies“, sonst im Footer unter „Cookie-Einstellungen“ und im Mitgliederbereich im Profilmenü.',
+      'Notwendige Cookies halten die Website am Laufen, etwa für die Anmeldung. Mit deiner Einwilligung nutzen wir zusätzlich Google Analytics, Microsoft Clarity, Vercel Web Analytics und Vercel Speed Insights zur Analyse sowie Google Ads, um den Erfolg unserer Werbung zu messen und Werbung zu personalisieren. Dabei können Daten in die USA übertragen werden.',
+    withdrawal:
+      'Du kannst deine Auswahl jederzeit ändern oder widerrufen: auf dieser Seite unten unter „Cookies“, sonst im Footer unter „Cookie-Einstellungen“ und im Mitgliederbereich im Profilmenü.',
     privacy: 'Datenschutzerklärung',
     imprint: 'Impressum',
     settings: 'Einstellungen',
@@ -58,7 +60,9 @@ const COMPACT_TEXT = {
     more: 'More',
     less: 'Less',
     full:
-      'Necessary cookies keep the website running, for example for signing in. With your consent we also use Google Analytics, Microsoft Clarity, Vercel Web Analytics and Vercel Speed Insights for analytics, and Google Ads to measure the success of our advertising and to personalise ads. Data may be transferred to the USA. You can change or withdraw your choice at any time: on this page at the bottom under “Cookies”, elsewhere in the footer under “Cookie-Einstellungen” and in the members area in the profile menu.',
+      'Necessary cookies keep the website running, for example for signing in. With your consent we also use Google Analytics, Microsoft Clarity, Vercel Web Analytics and Vercel Speed Insights for analytics, and Google Ads to measure the success of our advertising and to personalise ads. Data may be transferred to the USA.',
+    withdrawal:
+      'You can change or withdraw your choice at any time: on this page at the bottom under “Cookies”, elsewhere in the footer under “Cookie-Einstellungen” and in the members area in the profile menu.',
     privacy: 'Privacy policy',
     imprint: 'Legal notice',
     settings: 'Settings',
@@ -70,11 +74,13 @@ const COMPACT_TEXT = {
 /** Auf den Rechner-Seiten sitzt das Banner klein oben, damit es Weiter und Zurück unten nie verdeckt. */
 function CompactCookieBanner({
   lang,
+  landing = false,
   onSettings,
   onReject,
   onAccept,
 }: {
   lang: 'de' | 'en'
+  landing?: boolean
   onSettings: () => void
   onReject: () => void
   onAccept: () => void
@@ -83,20 +89,21 @@ function CompactCookieBanner({
   const [more, setMore] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  // Höhe als CSS-Variable: der Rechner rückt darunter, statt verdeckt zu werden (rechner.css, .pfr-app-innen).
+  // Platz für das Banner reservieren. Der Rechner rückt nach unten, die Landing lässt den Footer frei.
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const root = document.documentElement
-    const set = () => root.style.setProperty('--pfr-banner-h', `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    const heightProperty = landing ? '--lf-banner-h' : '--pfr-banner-h'
+    const set = () => root.style.setProperty(heightProperty, `${Math.ceil(el.getBoundingClientRect().height)}px`)
     set()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set)
     observer?.observe(el)
     return () => {
       observer?.disconnect()
-      root.style.removeProperty('--pfr-banner-h')
+      root.style.removeProperty(heightProperty)
     }
-  }, [])
+  }, [landing])
 
   return (
     <div
@@ -107,10 +114,12 @@ function CompactCookieBanner({
       aria-describedby="cookie-banner-text"
       lang={lang}
       data-cookie-banner="compact"
-      className="fixed inset-x-0 top-0 z-50 max-h-[70dvh] overflow-y-auto border-b border-slate-800 bg-slate-950 px-4 pb-2.5 pt-[calc(10px+env(safe-area-inset-top,0px))] sm:px-8"
+      className={landing
+        ? 'fixed bottom-0 inset-x-0 z-50 max-h-[65dvh] overflow-y-auto border-t border-neutral-700 bg-neutral-950 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-8'
+        : 'fixed inset-x-0 top-0 z-50 max-h-[70dvh] overflow-y-auto border-b border-slate-800 bg-slate-950 px-4 pb-2.5 pt-[calc(10px+env(safe-area-inset-top,0px))] sm:px-8'}
     >
       <div className="mx-auto flex max-w-[1080px] flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
-        <div id="cookie-banner-text" className="text-[12px] leading-[1.5] text-slate-300 lg:flex-1">
+        <div id="cookie-banner-text" className={landing ? 'text-[13px] leading-[1.5] text-neutral-300 lg:flex-1' : 'text-[12px] leading-[1.5] text-slate-300 lg:flex-1'}>
           <p>
             <span id="cookie-banner-title" className="font-semibold text-white">
               {t.title}:
@@ -135,7 +144,10 @@ function CompactCookieBanner({
             </Link>
           </p>
           <p id="cookie-banner-more" hidden={!more} className="mt-1.5">
-            {t.full}
+            {t.full}{' '}
+            {landing
+              ? 'Du kannst deine Auswahl jederzeit über „Cookie-Einstellungen“ im Footer oder im Profilmenü des Mitgliederbereichs ändern oder widerrufen.'
+              : t.withdrawal}
           </p>
         </div>
         <div className="grid shrink-0 grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3">
@@ -158,6 +170,7 @@ export function CookieBanner() {
   const consent = useCookieConsent()
   const pathname = usePathname()
   const compactLang = pathname === PFADE.de ? 'de' : pathname === PFADE.en ? 'en' : null
+  const landing = pathname === '/' || pathname === '/index'
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   // undefined: noch nicht gelesen (kein Aufblitzen), null: keine gültige Entscheidung.
   const showBanner = consent === null
@@ -199,11 +212,11 @@ export function CookieBanner() {
 
   return (
     <>
-      {showBanner && !isSettingsOpen && compactLang ? (
-        <CompactCookieBanner lang={compactLang} onSettings={openSettings} onReject={handleRejectAll} onAccept={handleAcceptAll} />
+      {showBanner && !isSettingsOpen && (compactLang || landing) ? (
+        <CompactCookieBanner lang={compactLang ?? 'de'} landing={landing} onSettings={openSettings} onReject={handleRejectAll} onAccept={handleAcceptAll} />
       ) : null}
 
-      {showBanner && !isSettingsOpen && !compactLang ? (
+      {showBanner && !isSettingsOpen && !compactLang && !landing ? (
         <div
           role="dialog"
           aria-modal="false"

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackConversion } from '@/components/analytics/tracking'
+import { shouldConserveResources } from '@/lib/device-resources'
 
 /** Kopfzeile wird milchig, sobald die Seite scrollt (Sentinel oben im Wrapper). */
 export function HeaderScrollState() {
@@ -47,7 +48,7 @@ export function DrawOnView() {
     const plans = Array.from(document.querySelectorAll<SVGElement>('.pat-lf .plan.drawable'))
     if (!plans.length) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (calm || !('IntersectionObserver' in window)) {
+    if (calm || shouldConserveResources() || !('IntersectionObserver' in window)) {
       plans.forEach((plan) => plan.classList.add('on'))
       return
     }

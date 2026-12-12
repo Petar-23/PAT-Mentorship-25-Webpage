@@ -1,4 +1,4 @@
-import { formatRating } from '@/components/landing-v3/content'
+import { ReviewRating, reviewLabel } from './review-rating'
 import type { LandingReviews } from '@/components/landing-v3/types'
 
 export function Proof({ reviews }: { reviews: LandingReviews }) {
@@ -6,13 +6,10 @@ export function Proof({ reviews }: { reviews: LandingReviews }) {
     <section className="proof" aria-label="Auf einen Blick">
       <div className="wrap proof-grid">
         <div>
-          <b>
-            {formatRating(reviews.average)}{' '}
-            <span className="stars" aria-hidden="true">
-              ★★★★★
-            </span>
-          </b>
-          <span className="l">{reviews.countLabel} Bewertungen auf Whop</span>
+          <b><ReviewRating reviews={reviews} compact /></b>
+          <span className="l">{reviews.count ? reviewLabel(reviews) : 'Stimmen aus der Mentorship'}
+            {reviews.asOf ? <span className="review-date">Stand {reviews.asOf}</span> : null}
+          </span>
         </div>
         <div>
           <b>130+</b>

@@ -1,10 +1,8 @@
-import { QUOTES, WHOP_URL, formatRating } from '@/components/landing-v3/content'
+import { QUOTES, WHOP_URL } from '@/components/landing-v3/content'
+import { ReviewRating, reviewLabel } from './review-rating'
 import type { LandingReviews } from '@/components/landing-v3/types'
 
-const STAR = 'M10 .5L12.29 6.84L19.04 7.06L13.71 11.21L15.58 17.69L10 13.9L4.42 17.69L6.29 11.21L.96 7.06L7.71 6.84Z'
-
 export function Stimmen({ reviews }: { reviews: LandingReviews }) {
-  const rating = formatRating(reviews.average)
   return (
     <section className="sec band" id="stimmen" aria-labelledby="stimmen-title">
       <div className="wrap">
@@ -14,20 +12,12 @@ export function Stimmen({ reviews }: { reviews: LandingReviews }) {
         </h2>
         <div className="sa-sheet">
           <div className="sa-score">
-            <p className="sa-num">
-              <span aria-hidden="true">{rating}</span>
-              <span className="sa-sr">Bewertung {rating} von 5 Sternen</span>
-            </p>
-            <svg className="sa-stars" viewBox="0 0 108 20" aria-hidden="true">
-              {[0, 22, 44, 66, 88].map((x) => (
-                <path key={x} d={STAR} transform={x ? `translate(${x} 0)` : undefined} />
-              ))}
-            </svg>
+            {reviews.count ? <ReviewRating reviews={reviews} /> : null}
             <p className="sa-count">
               <a className="lnk" href={WHOP_URL} target="_blank" rel="noopener">
-                {reviews.countLabel} Bewertungen auf Whop<span className="sa-sr"> (öffnet in neuem Tab)</span>
+                {reviewLabel(reviews)}<span className="sa-sr"> (öffnet in neuem Tab)</span>
               </a>
-              <span>Öffentlich und für jeden nachlesbar.</span>
+              {reviews.asOf ? <span>Stand {reviews.asOf}</span> : null}
             </p>
           </div>
           <figure className="sa-main">

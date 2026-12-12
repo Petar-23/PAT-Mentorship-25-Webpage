@@ -4,7 +4,7 @@
   color-scheme:light;
   --bg:#F7F7F5; --bg-soft:#EEEEEB; --surface:#FFFFFF; --line:#E3E2DE; --nav-bg:rgba(247,247,245,.82);
   --text:#111112; --text-2:#4A4A50; --text-3:#6B6B70; --text-dim:#77777D;
-  --accent:#FE3800; --accent-hover:#F03300; --on-accent:#FFFFFF;
+  --accent:#FE3800; --button:#D83500; --accent-hover:#BF2E00; --on-accent:#FFFFFF; --accent-text:#C63200;
   --inv-bg:#111112; --inv-hover:#2A2A2D; --inv-text:#FFFFFF;
   --seg-bg:#ECECE9; --seg-on:#FFFFFF; --seg-shadow:0 1px 2px rgba(17,17,18,.12),0 0 0 .5px rgba(17,17,18,.08);
   --media-shadow:0 0 0 1px rgba(17,17,18,.05),0 1px 2px rgba(17,17,18,.04),0 10px 24px -16px rgba(17,17,18,.14);
@@ -18,8 +18,8 @@
 .pat-lf[data-mode="dark"]{
   color-scheme:dark;
   --bg:#0C0C0D; --bg-soft:#161618; --surface:#141416; --line:#242427; --nav-bg:rgba(12,12,13,.78);
-  --text:#F2F2F3; --text-2:#B2B2B8; --text-3:#8A8A91; --text-dim:#6F6F77;
-  --accent:#FE3800; --accent-hover:#FF4A16; --on-accent:#FFFFFF;
+  --text:#F2F2F3; --text-2:#B2B2B8; --text-3:#9999A1; --text-dim:#86868E;
+  --accent:#FE3800; --accent-text:#FF895F;
   --inv-bg:#F2F2F3; --inv-hover:#FFFFFF; --inv-text:#0C0C0D;
   --seg-bg:#161618; --seg-on:#2B2B2F; --seg-shadow:none;
   --media-shadow:0 0 0 1px #242427;
@@ -28,7 +28,7 @@
 }
 .pat-lf{position:relative;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal;font-optical-sizing:auto;font-synthesis:none;-webkit-text-size-adjust:100%}
 /* Seitenhintergrund beim Überscrollen und Farbschema der Scrollleiste, nur solange die Landingpage im Dokument steht */
-html:has(.pat-lf){background:#F7F7F5}
+html:has(.pat-lf){background:#F7F7F5;scroll-padding-bottom:var(--lf-banner-h,0px)}
 html:has(.pat-lf[data-mode="dark"]){background:#0C0C0D;color-scheme:dark}
 /* Weiches Scrollen (scroll-smooth im Root-Layout) erst, wenn die Seite steht: ein Anker in der Adresse springt beim Laden
    sofort, sonst zielt die Animation auf die Höhe vor dem Anpinnen des Warum-Abschnitts und endet 60vh zu früh */
@@ -53,6 +53,7 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 
 /* Kopfzeile: bleibt stehen, wird beim Scrollen leicht milchig */
 .pat-lf .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;border-bottom:1px solid transparent;transition:background-color .25s ease,border-color .25s ease}
+.pat-lf:not([data-js]) .nav:has(.section-menu[open]){position:relative}
 .pat-lf .nav[data-scrolled],.pat-lf:not([data-js]) .nav{background:var(--nav-bg);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom-color:var(--line)}
 .pat-lf .nav-in{height:68px;display:flex;align-items:center;gap:36px}
 .pat-lf .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:600;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
@@ -65,6 +66,25 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .links a:hover{color:var(--text)}
 .pat-lf .links a:hover::after{transform:scaleX(1)}
 .pat-lf .nav-right{margin-left:auto;display:flex;align-items:center;gap:18px}
+.pat-lf .nav .word-short,.pat-lf .nav .section-menu{display:none}
+.pat-lf .nav .section-menu{border:0}
+.pat-lf .section-menu summary{width:44px;height:44px;padding:0;justify-content:center;border-radius:10px;color:var(--text)}
+.pat-lf .section-menu summary::after{display:none}
+.pat-lf .section-menu summary svg{width:22px;height:22px}
+.pat-lf .section-menu[open] summary{background:var(--bg-soft)}
+.pat-lf .section-menu:not([open]) nav,.pat-lf .section-menu:not([open]) path:last-child,.pat-lf .section-menu[open] path:first-child{display:none}
+.pat-lf .section-menu nav{
+  position:absolute;top:calc(100% + 4px);right:clamp(16px,4vw,40px);width:min(360px,calc(100% - 32px));
+  max-height:max(74px,calc(100dvh - 144px - var(--lf-banner-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  overscroll-behavior:contain;overflow:auto;padding:6px 20px;background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px -10px rgba(0,0,0,.24)
+}
+.pat-lf .section-menu a{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:500;text-decoration:none}
+.pat-lf .section-menu a + a{border-top:1px solid var(--line)}
+.pat-lf .section-menu a span{color:var(--text-3)}
+.pat-lf .section-menu a:is(:hover,:focus-visible) span{color:var(--accent-text)}
+.pat-lf .section-menu a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.pat-lf:has(.section-menu[open]) .mbar{visibility:hidden}
 .pat-lf .login{font-size:14.5px;font-weight:500;color:var(--text);text-decoration:none;white-space:nowrap}
 .pat-lf .login:hover{color:var(--text-2)}
 .pat-lf .seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--seg-bg)}
@@ -78,7 +98,7 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .btn:hover .arr{transform:translateX(3px)}
 .pat-lf .btn-inv{background:var(--inv-bg);color:var(--inv-text)}
 .pat-lf .btn-inv:hover{background:var(--inv-hover)}
-.pat-lf .btn-accent{height:56px;padding:0 26px;font-size:18px;font-weight:600;letter-spacing:-.005em;background:var(--accent);color:var(--on-accent)}
+.pat-lf .btn-accent{height:56px;padding:0 26px;font-size:18px;font-weight:600;letter-spacing:-.005em;background:var(--button);color:var(--on-accent)}
 .pat-lf .btn-accent:hover{background:var(--accent-hover)}
 .pat-lf :is(.btn,.links a,.brand,.login,.seg button,.vctl,.lnk,summary,.foot a,.foot button):focus-visible{outline:2px solid var(--text);outline-offset:3px}
 
@@ -88,10 +108,18 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .kicker{font-size:14px;color:var(--text-2);margin-bottom:22px}
 .pat-lf h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,4.9vw,70px);line-height:1.05;letter-spacing:-.012em}
 .pat-lf h1 span,.pat-lf h2 span{display:block}
-.pat-lf .sub{margin:28px 0 36px;font-size:clamp(17px,1.35vw,19px);line-height:1.6;color:var(--text-2);max-width:31em}
+.pat-lf .sub{margin:26px 0 28px;font-size:clamp(17px,1.35vw,19px);line-height:1.55;color:var(--text-2);max-width:29em;text-wrap:pretty}
 .pat-lf .cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .pat-lf .assure{font-size:14px;line-height:1.45;color:var(--text-2)}
 .pat-lf .assure span{display:block;color:var(--text-3)}
+.pat-lf .hero .cta{gap:18px 26px}
+.pat-lf .hero .assure{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex-basis:100%}
+.pat-lf .hero .assure strong{color:var(--text);font-size:17px;font-weight:600;letter-spacing:-.01em}
+.pat-lf .hero .assure span{color:var(--text-2)}
+.pat-lf .lesson-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.pat-lf .lesson-link svg{color:var(--accent-text)}
+.pat-lf .lesson-link:hover{text-decoration:underline;text-underline-offset:5px}
+.pat-lf :is(.lesson-link,.lesson-preview button,.lesson-figure):focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .pat-lf .video{position:relative;justify-self:end;width:min(100%, calc(66vh * .8));aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#1a1a1c;box-shadow:var(--media-shadow);isolation:isolate}
 .pat-lf .video .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pat-lf .video video{position:relative;display:block;width:100%;height:100%;max-width:100%;object-fit:cover;cursor:pointer;opacity:0;transition:opacity .35s ease}
@@ -113,7 +141,8 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .proof-grid > div{display:grid;gap:6px;padding:26px 24px 30px;border-left:1px solid var(--line)}
 .pat-lf .proof-grid > div:first-child{border-left:0;padding-left:0}
 .pat-lf .proof b{display:flex;align-items:baseline;gap:10px;font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.01em;line-height:1.1}
-.pat-lf .stars{font-family:var(--sans);font-size:12.5px;letter-spacing:.14em;color:var(--text);font-weight:500}
+.pat-lf .stars{width:72px;height:auto;stroke:currentColor;stroke-width:.7;stroke-linejoin:round}
+.pat-lf .review-date{display:block;color:var(--text-3);font-size:13px}
 .pat-lf .proof span.l{font-size:14px;color:var(--text-2)}
 
 /* Abschnitte */
@@ -185,13 +214,81 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .lesson{margin-top:96px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(32px,4.5vw,72px);align-items:center}
 .pat-lf .lesson figure{border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--media-shadow)}
 .pat-lf .lesson figure img{width:100%;height:auto}
+.pat-lf .lesson-figure{display:block;background:var(--surface);text-align:center;cursor:zoom-in}
+.pat-lf .lesson-figure:focus-visible{outline-offset:-3px}
+.pat-lf .lesson-figure > span{display:block;border-top:1px solid var(--line);padding:11px 16px;font-size:14px;font-weight:500}
+.pat-lf .lesson-figure > span span{margin-left:4px;color:var(--accent-text)}
+.pat-lf .lesson-figure:hover > span{background:var(--bg-soft)}
+html:has(.pat-lf .lesson-preview[open]){overflow:hidden}
+.pat-lf .lesson-preview{
+  width:min(1080px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;
+  margin:auto;border:1px solid var(--line);border-radius:18px;padding:0;background:var(--surface);color:var(--text);
+  overscroll-behavior:contain
+}
+.pat-lf .lesson-preview::backdrop{background:rgba(9,10,12,.72)}
+.pat-lf .preview-head,.pat-lf .preview-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px}
+.pat-lf .preview-head{position:sticky;top:0;z-index:1;background:var(--surface);border-bottom:1px solid var(--line)}
+.pat-lf .preview-head h2{font:600 17px/1.35 var(--sans);letter-spacing:-.01em}
+.pat-lf .lesson-preview button{min-width:44px;min-height:44px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--bg-soft);cursor:pointer}
+.pat-lf .lesson-preview button:hover{background:var(--line)}
+.pat-lf .preview-chart{overflow:auto;max-height:min(65dvh,max(210px,100dvh - 327px));overscroll-behavior:contain;outline-offset:-3px;outline-color:var(--accent-text);background:white}
+.pat-lf .preview-chart img{width:100%;max-height:min(65dvh,max(210px,100dvh - 327px));object-fit:contain}
+.pat-lf .preview-chart[data-zoom="true"] img{width:max(1200px,155%);max-width:none;max-height:none}
+.pat-lf .preview-caption{border-top:1px solid var(--line);padding-block:16px}
+.pat-lf .preview-caption p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:74ch}
+.pat-lf .preview-caption button{font-size:14px;line-height:1.2;font-weight:600;padding:0 18px}
+.pat-lf .lesson-preview[data-view="example"]{width:min(590px,calc(100% - 24px))}
+.pat-lf .example{--up:#FFCEA8;--down:#787A88;--zone:#146547;padding:0 clamp(16px,4vw,28px)}
+.pat-lf[data-mode="dark"] .example{--up:#FFD3AF;--down:#767882;--zone:#64DFAC}
+.pat-lf .example-context{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--text-2)}
+.pat-lf .example-context strong{font-weight:600;color:var(--text)}
+.pat-lf .example-chart{width:100%;height:auto;max-height:34dvh;font:500 17px var(--sans);fill:var(--text-2);font-variant-numeric:tabular-nums}
+.pat-lf .example-explanation{border-top:1px solid var(--line);margin-top:16px;padding:18px 0 0;min-height:11.5rem}
+.pat-lf .example-explanation span{color:var(--accent-text);font-size:14px;font-weight:600}
+.pat-lf .example-explanation h3{margin:4px 0 8px;font:500 clamp(25px,4vw,31px)/1.2 var(--serif);letter-spacing:-.02em}
+.pat-lf .example-explanation p{font-size:16px;line-height:1.5;color:var(--text-2);text-wrap:pretty}
+.pat-lf .example-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding-block:16px 22px;background:var(--surface)}
+.pat-lf .example-actions button{font-size:15px;font-weight:600;padding-inline:14px}
+.pat-lf .example-actions button:first-child{padding:0;font-size:21px}
+.pat-lf .example-actions button:disabled{opacity:.45;cursor:default}
+.pat-lf .example-actions .example-next{background:var(--inv-bg);color:var(--inv-text);flex:1}
+.pat-lf .example-actions .example-next:hover{background:var(--inv-hover)}
+.pat-lf .example-actions .example-source{font-size:14px}
+@media (max-width: 470px){
+  .pat-lf .example-actions .example-source{flex-basis:100%;background:transparent;text-decoration:underline;text-underline-offset:4px}
+  .pat-lf .example-actions{padding-bottom:8px}
+  .pat-lf .example-explanation{min-height:14rem;padding-top:12px}
+  .pat-lf .example-chart{font-size:18px}
+}
+@media (max-height: 680px){
+  .pat-lf .preview-head{padding-block:5px}
+  .pat-lf .example-context{margin-top:8px}
+  .pat-lf .example-explanation{min-height:12.25rem;margin-top:8px;padding-top:8px}
+  .pat-lf .example-explanation p{font-size:15px;line-height:1.45}
+  .pat-lf .example-chart{max-height:27dvh}
+  .pat-lf .example-actions{padding-block:8px 12px;gap:6px}
+  .pat-lf .example-actions button{font-size:14px;padding-inline:8px}
+  .pat-lf .example-actions .example-source{flex-basis:auto;font-size:13px}
+}
+@media (max-width: 360px) and (max-height: 680px){
+  .pat-lf .example-arrow{display:none}
+  .pat-lf .example-actions .example-source{padding-inline:3px}
+}
+@media (min-width: 640px) and (max-height: 550px){
+  .pat-lf .lesson-preview[data-view="example"]{width:min(920px,calc(100% - 24px))}
+  .pat-lf .example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto;gap:0 24px}
+  .pat-lf .example-explanation{grid-column:2;grid-row:1 / 3;border:0;min-height:11.5rem;margin-top:0}
+  .pat-lf .example-explanation h3{font-size:23px}
+  .pat-lf .example-chart{max-height:max(128px,calc(100dvh - 192px));align-self:center}
+  .pat-lf .example-actions{grid-column:1 / -1}
+}
 .pat-lf .lesson h3{margin-top:14px;font-family:var(--serif);font-weight:500;font-size:clamp(26px,2.4vw,34px);line-height:1.18;letter-spacing:-.01em}
 .pat-lf .lesson p{margin-top:14px;font-size:16.5px;line-height:1.6;color:var(--text-2)}
 .pat-lf .lesson p.label{margin-top:0;font-size:11.5px;line-height:1.3;color:var(--text-3)}
 
 
 /* Deine Woche: offene Haarlinien-Liste wie die FAQ, Indikator vor der Uhrzeit */
-.pat-lf .la-week{margin-top:136px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,96px);align-items:start}
+.pat-lf .la-week{margin-top:136px;scroll-margin-top:100px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,96px);align-items:start}
 .pat-lf .la-week-h{font-family:var(--serif);font-weight:500;font-size:clamp(28px,2.6vw,36px);line-height:1.16;letter-spacing:-.01em}
 .pat-lf .la-week-h span{display:block}
 .pat-lf .la-intro > p{margin-top:16px;font-size:16.5px;line-height:1.6;color:var(--text-2);max-width:22em;text-wrap:pretty}
@@ -256,7 +353,7 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .dc .msg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:20px 18px 8px}
 .pat-lf .dc .av{width:40px;height:40px;border-radius:50%;overflow:hidden}
 .pat-lf .dc .av img{width:100%;height:100%;object-fit:cover}
-.pat-lf .dc .nm{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:600;color:var(--accent)}
+.pat-lf .dc .nm{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:600;color:var(--accent-text)}
 .pat-lf .dc .nm small{font-weight:400;font-size:12.5px;color:var(--dc-muted)}
 .pat-lf .dc .tx{margin-top:4px;font-size:14.5px;line-height:1.5;color:var(--dc-text)}
 .pat-lf .dc .tx p + p,.pat-lf .dc .tx ul + p,.pat-lf .dc .tx p + ul{margin-top:8px}
@@ -344,7 +441,7 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 .pat-lf .final .lead{max-width:26em}
 .pat-lf .final .cta{margin-top:40px}
 .pat-lf .final .plan{max-width:380px;justify-self:end}
-.pat-lf .foot{padding-block:36px 56px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--text-3)}
+.pat-lf .foot{padding-block:36px calc(56px + var(--lf-banner-h,0px));border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--text-3)}
 .pat-lf .foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 28px}
 .pat-lf .foot nav{display:flex;flex-wrap:wrap;gap:8px 22px}
 .pat-lf .foot a{text-decoration:none}
@@ -365,16 +462,29 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
 
 /* Ruhiger Auftritt beim Laden */
 @media (prefers-reduced-motion: no-preference){
-  .pat-lf .rise{animation:lf-rise .8s cubic-bezier(.16,1,.3,1) both}
-  .pat-lf h1 .rise:nth-child(1){animation-delay:.08s} .pat-lf h1 .rise:nth-child(2){animation-delay:.14s} .pat-lf h1 .rise:nth-child(3){animation-delay:.2s}
-  .pat-lf .sub.rise{animation-delay:.28s} .pat-lf .cta.rise{animation-delay:.34s} .pat-lf .video.rise{animation-delay:.18s;animation-duration:1s}
+  .pat-lf .rise{animation:lf-rise .44s cubic-bezier(.16,1,.3,1) both}
+  .pat-lf h1 .rise:nth-child(1){animation-delay:.04s} .pat-lf h1 .rise:nth-child(2){animation-delay:.07s} .pat-lf h1 .rise:nth-child(3){animation-delay:.1s}
+  .pat-lf .sub.rise{animation-delay:.12s} .pat-lf .cta.rise{animation-delay:.14s}
   @keyframes lf-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
 
-@media (max-width: 1000px){ .pat-lf .links{display:none} }
+@media (max-width: 1100px){
+  .pat-lf .links{display:none}
+  .pat-lf .nav .section-menu{display:block}
+  .pat-lf .nav-in,.pat-lf .nav-right{gap:14px}
+  .pat-lf .nav .login,.pat-lf .nav .brand{min-height:44px;display:inline-flex;align-items:center}
+  .pat-lf .nav .seg button{width:35px;height:34px}
+}
+@media (min-width: 741px) and (max-width: 1060px){
+  .pat-lf .hero-grid{gap:26px}
+  .pat-lf .hero .cta{gap:12px 18px}
+  .pat-lf .hero .btn-accent{font-size:16px;padding:0 18px;height:50px}
+  .pat-lf .hero .lesson-link{font-size:14px}
+  .pat-lf .hero h1{font-size:clamp(40px,5.55vw,59px)}
+  .pat-lf .hero .sub{margin-block:20px}
+}
 @media (max-width: 900px){
-  .pat-lf .hero-grid,.pat-lf .split,.pat-lf .lesson,.pat-lf .me,.pat-lf .offer-grid,.pat-lf .faq-grid,.pat-lf .bento,.pat-lf .final-grid{grid-template-columns:1fr}
-  .pat-lf .video{justify-self:stretch;width:100%}
+  .pat-lf .split,.pat-lf .lesson,.pat-lf .me,.pat-lf .offer-grid,.pat-lf .faq-grid,.pat-lf .bento,.pat-lf .final-grid{grid-template-columns:1fr}
   .pat-lf .proof-grid{grid-template-columns:1fr 1fr}
   .pat-lf .proof-grid > div{padding:22px 20px;border-left:0;border-top:1px solid var(--line)}
   .pat-lf .proof-grid > div:nth-child(-n+2){border-top:0}
@@ -386,13 +496,27 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
   .pat-lf .me img{max-width:440px}
   .pat-lf .final .plan{justify-self:start;max-width:320px}
   .pat-lf .mbar{display:flex}
-  .pat-lf .foot{padding-bottom:110px}
+  html:has(.pat-lf .mbar[data-on]){scroll-padding-bottom:84px}
+}
+@media (max-width: 740px){
+  .pat-lf .nav .btn-inv{display:none}
+  .pat-lf .hero-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+  .pat-lf .video{justify-self:center;width:min(100%,480px)}
+  .pat-lf .hero h1{font-size:clamp(33px,10.6vw,56px)}
+  .pat-lf .hero .kicker{margin-bottom:16px}
+  .pat-lf .hero .sub{margin:20px 0 22px}
 }
 @media (max-width: 600px){
   .pat-lf .nav-in{height:60px;gap:14px}
-  .pat-lf .nav-right{gap:14px}
-  .pat-lf .nav .btn-inv{display:none}
-  .pat-lf .hero{padding-block:24px 40px}
+  .pat-lf .nav-right{gap:10px}
+  .pat-lf .hero{padding-block:22px 40px}
+  .pat-lf .hero .cta{gap:8px}
+  .pat-lf .hero .assure{margin-bottom:8px;column-gap:9px}
+  .pat-lf .hero .assure strong{font-size:16px}
+  .pat-lf .hero .assure span{font-size:13px}
+  .pat-lf .hero .lesson-link{width:100%}
+  .pat-lf .preview-caption{flex-direction:column;align-items:stretch}
+  .pat-lf .preview-head,.pat-lf .preview-caption{padding-inline:14px}
   .pat-lf .cta .btn-accent{width:100%}
   .pat-lf .proof b{font-size:23px}
   .pat-lf .ratio > div:last-child{padding-inline:10px 0}
@@ -403,7 +527,29 @@ html:has(.pat-lf[data-js]:not([data-smooth])){scroll-behavior:auto}
   .pat-lf .plan-lg text{font-size:13.5px;letter-spacing:.08em}
   .pat-lf .faq-a{padding-right:0}
 }
-@media (max-width: 480px){ .pat-lf .brand .word{display:none} }
+@media (max-width: 600px) and (max-height: 740px){
+  .pat-lf .hero{padding-top:14px}
+  .pat-lf .hero .kicker{margin-bottom:10px}
+  .pat-lf .hero h1{font-size:clamp(32px,9vw,39px)}
+  .pat-lf .hero .sub{font-size:16px;line-height:1.42;margin:14px 0}
+  .pat-lf .hero .assure{margin-bottom:2px}
+  .pat-lf .hero .btn-accent{height:50px}
+}
+@media (max-width: 600px) and (max-height: 620px){
+  .pat-lf .hero .kicker{display:none}
+}
+@media (max-width: 500px){
+  .pat-lf .brand .word{display:none}
+  .pat-lf .nav .word-short{display:inline}
+  .pat-lf .nav .brand{gap:8px}
+}
+@media (max-width: 374px){
+  .pat-lf .nav .word-short{display:none}
+  .pat-lf .nav-in,.pat-lf .nav-right{gap:6px}
+  .pat-lf .nav .seg button{width:30px}
+  .pat-lf .mbar .btn{font-size:14px;padding:0 12px}
+  .pat-lf .mbar .assure{font-size:12px}
+}
 /* Warum: verstreute Blätter mit Charts und Notizen ordnen sich beim Scrollen zu einer Treppe */
 .pat-lf .wc-plan{max-width:520px;justify-self:end}
 .pat-lf .wc-plan .wc-sf{fill:var(--bg);stroke:var(--ink-soft);stroke-width:1px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
