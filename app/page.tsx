@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { LandingV3 } from '@/components/landing-v3/landing-v3'
 import { WHOP_FALLBACK } from '@/components/landing-v3/content'
-import type { LandingReviews } from '@/components/landing-v3/types'
 import { MENTORSHIP_CONFIG } from '@/lib/config'
 import { getWhopReviewSummary } from '@/lib/whop-reviews-server'
 
@@ -33,14 +32,7 @@ export const metadata: Metadata = {
   },
 }
 
-async function loadReviews(): Promise<LandingReviews> {
-  const summary = await getWhopReviewSummary({ revalidate })
-  const count = summary?.count ?? WHOP_FALLBACK.count
-  const average = summary?.average ?? WHOP_FALLBACK.average
-  return { count, average, countLabel: count >= 200 ? '200+' : String(count) }
-}
-
 export default async function HomePage() {
-  const reviews = await loadReviews()
+  const reviews = (await getWhopReviewSummary({ revalidate })) ?? WHOP_FALLBACK
   return <LandingV3 reviews={reviews} />
 }

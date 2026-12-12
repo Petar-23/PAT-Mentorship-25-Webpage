@@ -93,7 +93,9 @@ export function Navbar() {
 
   const isMentorship = pathname?.startsWith('/mentorship')
   // Seiten mit eigener Kopfzeile: Mitgliederbereich und die Landingpage auf der Startseite
-  const hasOwnHeader = isMentorship || pathname === '/'
+  // Bei der ISR-Aktualisierung liefert Vercel die Startseite unter /index aus.
+  // Server und Browser müssen in beiden Fällen nur den Header der Landingpage ausgeben.
+  const hasOwnHeader = isMentorship || pathname === '/' || pathname === '/index'
   // Prop-Firm-Rechner (DE und EN) bringt die Kopfzeile der Landing mit
   const hasToolHeader = RECHNER_PFADE.includes(pathname ?? '')
   const isDashboard = pathname === '/dashboard'

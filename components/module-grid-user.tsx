@@ -1,6 +1,8 @@
 'use client'
 
-import { MagnifyingGlass, SquaresFour, ListBullets } from '@/components/mentorship/icons'
+import { SquaresFour, ListBullets } from '@/components/mentorship/icons'
+import { LearningSearch, ProgressFilter } from '@/components/mentorship/learning-search'
+import { matchesLearningStatus, type LearningStatus } from '@/lib/mentorship-learning'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ModuleCardUser } from './module-card-user'
@@ -30,6 +32,7 @@ export function ModuleGridUser({
   progressByModuleId,
 }: Props) {
   const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<LearningStatus>('all')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [selectedView, setSelectedView] = useState<'grid' | 'list'>('grid')
   const [presentCards, setPresentCards] = useState(true)
@@ -37,10 +40,11 @@ export function ModuleGridUser({
   const animationRef = useRef<Animation | null>(null)
   const requestedViewRef = useRef<'grid' | 'list'>('grid')
   const search = query.trim().toLocaleLowerCase('de')
-  const orderedModules = modules
-  const visibleModules = search ? orderedModules.filter(module =>
-    `${module.name} ${module.description ?? ''}`.toLocaleLowerCase('de').includes(search)
-  ) : orderedModules
+  const filtered = Boolean(search) || status !== 'all'
+  const visibleModules = modules.map((modul, index) => ({ modul, index })).filter(({ modul }) =>
+    matchesLearningStatus(status, progressByModuleId[modul.id]) &&
+    (!search || `${modul.name} ${modul.description ?? ''}`.toLocaleLowerCase('de').includes(search))
+  )
 
   useEffect(() => () => {
     animationRef.current?.cancel()
@@ -96,12 +100,12 @@ export function ModuleGridUser({
         </div>
       </div>
       <div className="m-modules-toolbar">
-        <label className="m-search">
-          <MagnifyingGlass aria-hidden="true" />
-          <input type="search" aria-label="Module durchsuchen" placeholder="Modul finden…" value={query} onChange={event => { setPresentCards(false); setQuery(event.target.value) }} />
-        </label>
+        <LearningSearch label="Module durchsuchen" placeholder="Modul finden…" value={query} onChange={value => {
+          setPresentCards(false)
+          setQuery(value)
+        }} />
         <div className="m-view-options">
-          <p aria-live="polite">{search ? `${visibleModules.length} Treffer` : `${modules.length} ${modules.length === 1 ? 'Modul' : 'Module'}`}</p>
+          <p aria-live="polite">{filtered ? `${visibleModules.length} Treffer` : `${modules.length} ${modules.length === 1 ? 'Modul' : 'Module'}`}</p>
           <GlassTabs aria-label="Modulansicht" size="lg" className="m-glass-view-control" highlightClassName="m-glass-highlight"
             value={selectedView} onValueChange={view => { void changeView(view) }}
             options={[
@@ -110,11 +114,17 @@ export function ModuleGridUser({
             ]} />
         </div>
       </div>
+      {modules.length > 1 && Object.keys(progressByModuleId).length > 0 ? <ProgressFilter value={status} onChange={value => {
+        setPresentCards(false)
+        setStatus(value)
+      }} /> : null}
       <div ref={gridRef} className={visibleModules.length ? 'm-module-grid' : 'm-empty'} data-view={view} data-present={presentCards} role={visibleModules.length ? undefined : 'status'}>
-        {visibleModules.length ? visibleModules.map((modul, index) => <ModuleCardUser key={modul.id} modul={modul} entranceOrder={index} courseName={playlistName ?? ''} progress={progressByModuleId[modul.id] ?? null} />) : <>
-          <h2>{search ? 'Noch nicht gefunden.' : 'Hier geht es bald los.'}</h2>
-          <p>{search ? 'Versuch es mit einem anderen Begriff.' : 'Die Module für diesen Kurs erscheinen hier, sobald sie bereit sind.'}</p>
-          {search ? <button type="button" className="m-text-link mt-4" onClick={() => setQuery('')}>Alle Module anzeigen</button> : null}
+        {visibleModules.length ? visibleModules.map(({ modul, index }) => (
+          <ModuleCardUser key={modul.id} modul={modul} entranceOrder={index} courseName={playlistName ?? ''} progress={progressByModuleId[modul.id] ?? null} />
+        )) : <>
+          <h2>{filtered ? 'Keine passenden Module' : 'Hier geht es bald los.'}</h2>
+          <p>{filtered ? 'Ändere die Suche oder den Filter.' : 'Die Module für diesen Kurs erscheinen hier, sobald sie bereit sind.'}</p>
+          {filtered ? <button type="button" className="m-text-link mt-4" onClick={() => { setQuery(''); setStatus('all') }}>Alle Module anzeigen</button> : null}
         </>}
       </div>
     </div>

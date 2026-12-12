@@ -1,6 +1,7 @@
 import './landing-v3.css'
 import { CtaTracking, DrawOnView, HeaderScrollState, SmoothScrollAfterLoad } from '@/components/landing-v3/client/enhancements'
 import { LehrplanMotion } from '@/components/landing-v3/client/lehrplan-motion'
+import { LessonPreview } from '@/components/landing-v3/client/lesson-preview'
 import { MobileBuyBar } from '@/components/landing-v3/client/mobile-buy-bar'
 import { WarumMotion } from '@/components/landing-v3/client/warum-motion'
 import { ASSURE, CTA_LABEL, checkoutHref, ctaSource } from '@/components/landing-v3/content'
@@ -37,10 +38,12 @@ export function LandingV3({ reviews }: { reviews: LandingReviews }) {
       <span className="lf-sentinel" aria-hidden="true" />
       <PartnerBar />
       <SiteHeader />
-      <Hero />
-      <Proof reviews={reviews} />
-      <Warum />
-      <Ablauf />
+      <LessonPreview>
+        <Hero />
+        <Proof reviews={reviews} />
+        <Warum />
+        <Ablauf />
+      </LessonPreview>
       <Lehrplan />
       <Bereich />
       <Stimmen reviews={reviews} />

@@ -1,4 +1,3 @@
-import { hasLearningMaterial, learningPercent } from '@/lib/mentorship-learning'
 // app/mentorship/[id]/page.tsx
 
 import { prisma } from '@/lib/prisma'
@@ -10,7 +9,9 @@ import { getIsAdmin } from '@/lib/authz'
 import { auth } from '@clerk/nextjs/server'
 import { getSidebarData } from '@/lib/sidebar-data'
 import { getMentorshipAccessState, videoCutoffWhere } from '@/lib/mentorship-access'
+import { hasLearningMaterial, learningPercent } from '@/lib/mentorship-learning'
 
+export const metadata = { title: 'Kursinhalte' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -55,13 +56,13 @@ export default async function DynamicCoursePage({ params }: Props) {
           },
         }),
         prisma.chapter.findMany({
-          where: { module: { playlistId: kurs.id }, ...cutoffWhere },
+          where: { module: { playlistId: kurs.id, ...cutoffWhere }, ...cutoffWhere },
           select: { id: true, moduleId: true },
         }),
         prisma.video.groupBy({
           by: ['chapterId'],
           where: {
-            chapter: { module: { playlistId: kurs.id } },
+            chapter: { module: { playlistId: kurs.id, ...cutoffWhere }, ...cutoffWhere },
             ...cutoffWhere,
           },
           _count: { _all: true },
@@ -73,7 +74,7 @@ export default async function DynamicCoursePage({ params }: Props) {
               where: {
                 userId,
                 watched: true,
-                video: { chapter: { module: { playlistId: kurs.id } } },
+                video: { chapter: { module: { playlistId: kurs.id, ...cutoffWhere }, ...cutoffWhere }, ...cutoffWhere },
               },
               select: {
                 video: { select: { chapter: { select: { moduleId: true } } } },
@@ -221,7 +222,7 @@ export default async function DynamicCoursePage({ params }: Props) {
           where: {
             userId,
             watched: true,
-            video: { chapter: { moduleId: id } },
+            video: { chapter: { moduleId: id, ...cutoffWhere }, ...cutoffWhere },
           },
           select: { videoId: true },
         })
@@ -253,6 +254,7 @@ export default async function DynamicCoursePage({ params }: Props) {
         />
       </div>
       <ModulDetailClient
+        key={modul.id}
         modul={modul}
         initialVideoId={initialVideoId}
         initialWatchedVideoIds={initialWatchedVideoIds}

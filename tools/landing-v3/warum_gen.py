@@ -326,8 +326,11 @@ def motif(kind, rnd):
             else:
                 m += rect
         g0, g1 = c1[2], c3[3]
-        soft = f'M{P(xs[0] - .04, g0)}H.88V{f3(g1)}H{f3(xs[0] - .04)}Z'
-        hat = hatch_box(xs[0] - .04, .88, g0, g1, 6.0)
+        # Beide Teile beginnen bzw. enden vor der hohlen Impulskerze.
+        left, right = xs[1] - bw / 2 - .01, xs[1] + bw / 2 + .01
+        soft = (f'M{P(left, g0)}H{f3(xs[0])}V{f3(g1)}H{f3(left)}'
+                f'M{P(right, g1)}H.88V{f3(g0)}H{f3(right)}')
+        hat = hatch_box(xs[0], left, g0, g1, 6.0) + hatch_box(right, .88, g0, g1, 6.0)
     elif kind == 'line':
         n = 10
         pts = []

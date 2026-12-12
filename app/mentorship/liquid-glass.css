@@ -14,7 +14,28 @@
 /* Hauptaktion: getöntes Glas nimmt seine Farbe aus dem eigenen Hintergrund (PAT-Akzent). */
 .m-glass-primary { background: var(--m-accent); color: var(--m-on-accent); }
 .m-app .m-glass-primary, .m-app .m-glass-secondary { font-weight: 500; }
-.m-app .m-resume-actions { gap: 10px; }
+.m-app .m-resume-actions { gap: 8px 16px; }
+
+/* CSS bleibt auch ohne den optionalen Renderer bedienbar und reagiert sofort auf Druck. */
+.m-app [data-glass-host] { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.m-app :is(.m-glass-icon,.m-glass-secondary,.m-glass-admin):not([data-glass-ready]) {
+  box-shadow: inset 0 1px 1px #ffffff80, inset 0 -1px 2px #1414130a, 0 2px 4px #14141308;
+}
+.m-app.dark :is(.m-glass-icon,.m-glass-secondary,.m-glass-admin):not([data-glass-ready]) {
+  box-shadow: inset 0 1px 1px #ffffff24, 0 2px 4px #00000014;
+}
+@media (hover: hover) {
+  .m-app :is(button:enabled,a)[data-glass-host]:not([data-glass-ready]):hover { filter: brightness(.94); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .m-app :is(button,a)[data-glass-host]:not([data-glass-ready]) { transition: transform 140ms ease-out, filter 140ms ease-out; }
+  .m-app :is(button:enabled,a)[data-glass-host]:not([data-glass-ready]):active { transform: scale(.975); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .m-app :is(.m-glass-icon,.m-glass-secondary,.m-glass-admin):not([data-glass-ready]) {
+    background: var(--m-surface); color: var(--m-text); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
 
 /* Lektion: zwei gleich breite Buttons. */
 .m-app .m-lesson-buttons > .m-glass-lesson-button { flex: 1; min-width: 0; }
@@ -29,7 +50,9 @@
 }
 @media (max-width: 639px) {
   .m-app .m-glass-admin { display: none; }
-  .m-app .m-resume-actions > [data-glass-host] { width: 100%; }
+  .m-app .m-resume-actions { gap: 4px 10px; }
+  .m-app .m-resume-actions > [data-glass-host] { flex: 1 1 auto; padding-inline: 16px; }
+  .m-app .m-resume-actions .m-resume-course { flex-grow: 1; }
   .m-app .m-lesson-buttons > .m-glass-lesson-button { min-width: 136px; }
 }
 
@@ -83,13 +106,16 @@
 .m-tabbar { display: none; }
 @media (max-width: 1279px) {
   .m-app[data-tabbar='visible'] .m-page-scroll,
-  .m-app[data-tabbar='visible'] .m-document-scroll { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .m-app[data-tabbar='visible'] .m-document-scroll {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
   /* Proportionen wie die iOS-Tab-Leiste: fast volle Breite mit ~20 px Rand, ~60 px hoch,
      die aktive Kapsel füllt den Tab bis auf 4 px, Icon 24 px über 11-px-Beschriftung. */
   .m-app .m-tabbar { display: flex; position: fixed; left: 20px; right: 20px; bottom: max(14px, calc(env(safe-area-inset-bottom) - 12px)); z-index: 2; pointer-events: none; justify-content: center; }
   .m-app .m-tabbar-surface {
     pointer-events: auto; width: 100%; max-width: 440px; padding: 4px; border-radius: 999px;
-    background: color-mix(in srgb, var(--m-bg) 80%, transparent);
+    background: color-mix(in srgb, var(--m-bg) 91%, transparent);
     -webkit-backdrop-filter: blur(24px) saturate(1.8);
     backdrop-filter: blur(24px) saturate(1.8);
     border: 1px solid #ffffffa6;
@@ -99,6 +125,11 @@
   .m-app .m-tabbar [role='radiogroup'] { display: flex; width: 100%; background: transparent; padding: 0; gap: 0; }
   .m-app .m-tabbar [role='radio'] { flex: 1 1 0; min-width: 0; flex-direction: column; height: 52px; min-height: 52px; padding: 0 4px; gap: 4px; font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: 0; }
   .m-app .m-tabbar [role='radio'] svg { width: 24px; height: 24px; }
+  .m-app .m-tabbar [role='radio'][aria-checked='false'] { color: var(--m-muted); }
+  .m-app .m-tabbar [role='radio'][aria-checked='true'] { color: var(--m-text); }
+}
+@media (max-width: 359px) {
+  .m-app .m-tabbar { left: 10px; right: 10px; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .m-app .m-tabbar-surface { background: var(--m-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }

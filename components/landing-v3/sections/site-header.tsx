@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ThemeSwitch } from '@/components/landing-v3/client/theme-switch'
+import { SectionMenu } from '@/components/landing-v3/client/section-menu'
 import { CTA_LABEL, NAV_LINKS, SIGN_IN_URL, checkoutHref, ctaSource } from '@/components/landing-v3/content'
 
 /**
@@ -18,7 +19,7 @@ export function SiteHeader({
 }: {
   brandHref?: string
   brandLabel?: string
-  links?: ReadonlyArray<{ href: string; label: string }>
+  links?: ReadonlyArray<{ href: string; label: string; mobileOnly?: boolean }>
   linksLabel?: string
   right?: ReactNode
 } = {}) {
@@ -30,10 +31,11 @@ export function SiteHeader({
             <Image src="/landing/logo.jpg" alt="" width={30} height={30} sizes="30px" />
           </span>
           <span className="word">Price Action Trader</span>
+          <span className="word-short" aria-hidden="true">PAT</span>
         </a>
         {links.length > 0 && (
           <nav className="links" aria-label={linksLabel}>
-            {links.map((link) => (
+            {links.filter((link) => !link.mobileOnly).map((link) => (
               <a key={link.href} href={link.href}>
                 {link.label}
               </a>
@@ -52,6 +54,7 @@ export function SiteHeader({
               </a>
             </>
           )}
+          {links.length > 0 && <SectionMenu links={links} label={linksLabel} />}
         </div>
       </div>
     </header>

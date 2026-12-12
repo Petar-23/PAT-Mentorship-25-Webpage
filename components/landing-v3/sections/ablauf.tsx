@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import { LessonPreviewLink } from '@/components/landing-v3/client/lesson-preview'
+import { SLIDE_ALT, SLIDE_SRC } from '@/components/landing-v3/content'
 import { Drawing } from '@/components/landing-v3/drawing'
 import { PLAN_LESSON_SVG, PLAN_LIVE_SVG, PLAN_PO3_SVG } from '@/components/landing-v3/drawings.generated'
 
@@ -60,19 +62,17 @@ export function Ablauf() {
         </ol>
         <div className="lesson">
           <figure>
-            <Image
-              src="/landing/slide-16.jpg"
-              alt="Folie 16 aus Lektion 1 der Modell-Serie: Der Rücklauf kommt nach der Bestätigung. Zwei-Minuten-Chart des NQ mit markierter Bullish FVG."
-              width={1200}
-              height={676}
-              sizes="(max-width: 900px) calc(100vw - 32px), 680px"
-            />
+            <LessonPreviewLink className="lesson-figure">
+              <Image src={SLIDE_SRC} alt={SLIDE_ALT} width={1200} height={676} sizes="(max-width: 900px) calc(100vw - 32px), 680px" />
+              <span>Folie vergrößern <span aria-hidden="true">↗</span></span>
+            </LessonPreviewLink>
           </figure>
           <div>
             <p className="label">Aus Lektion 1 der Modell-Serie</p>
             <h3>Ein Gedanke pro Folie. Ein echter Chart dazu.</h3>
             <p>
-              So sieht eine Lektion aus: Schritt für Schritt erklärt, direkt am Chart. Diese Folie zeigt, wann der Rücklauf in die FVG kommt.
+              Wann ist die Fair Value Gap bestätigt? Und wann läuft der Kurs zum ersten Mal zurück in diesen Bereich?
+              In der ersten Lektion schauen wir uns das Kerze für Kerze an.
             </p>
           </div>
         </div>

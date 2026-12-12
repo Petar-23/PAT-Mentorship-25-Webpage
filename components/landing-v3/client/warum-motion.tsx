@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { shouldConserveResources } from '@/lib/device-resources'
 
 /**
  * Abschnitt Warum: verstreutes Material ordnet sich beim Scrollen zu einer Treppe.
@@ -310,6 +311,7 @@ function startWarum(sec: HTMLElement, svg: SVGSVGElement): () => void {
 
 export function WarumMotion() {
   useEffect(() => {
+    if (shouldConserveResources()) return
     const sec = document.getElementById('warum')
     const svg = document.getElementById('wc-plan')
     if (!sec || !(svg instanceof SVGSVGElement)) return

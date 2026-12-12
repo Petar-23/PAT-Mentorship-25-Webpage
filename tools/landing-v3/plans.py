@@ -144,8 +144,13 @@ def lesson():
     data = [(118, 112, 108, 122), (112, 106, 102, 116), (106, 110, 104, 114), (110, 120, 108, 123),
             (120, 116, 114, 124), (118, 130, 116, 134), (130, 134, 127, 138), (134, 118, 116, 137),
             (118, 100, 96, 120), (100, 103, 98, 105), (103, 90, 86, 106)]
-    candles(P, xs, data, 7, .8)
-    P.p('M173 105H238V116H173Z', 'l a', 1.45)
+    bw = 7
+    candles(P, xs, data, bw, .8)
+    # Vom ersten Hoch zum dritten Tief. Die Impulskerze bleibt innen frei.
+    bottom, top = data[7][2], data[9][3]
+    left, right = xs[8] - bw / 2 - 1, xs[8] + bw / 2 + 1
+    P.p(f'M{f(left)} {bottom}H{xs[7]}V{top}H{f(left)}'
+        f'M{f(right)} {top}H238V{bottom}H{f(right)}', 'l a', 1.45)
     P.tx(238, 126, 'FVG', 'end', 1.6, 'at')
     return P.svg()
 

@@ -16,6 +16,8 @@
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
 // from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { canRenderGlass, getGlassContext } from './glass-capabilities'
+
 export type Rgb = [number, number, number]
 export type Rgba = [number, number, number, number]
 
@@ -1593,9 +1595,8 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
-  const glCanvas = document.createElement('canvas')
-  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+function linkGlassProgram() {
+  const gl = getGlassContext()
   if (!gl) return null
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)
@@ -1611,6 +1612,13 @@ function createEngine(): GlassEngine | null {
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
   gl.linkProgram(program)
+  return { gl, program, vs, fs }
+}
+
+function createEngine(linked = linkGlassProgram()): GlassEngine | null {
+  if (!linked) return null
+  const { gl, program, vs, fs } = linked
+  const glCanvas = gl.canvas
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -3176,10 +3184,37 @@ function createEngine(): GlassEngine | null {
 }
 
 let engine: GlassEngine | null | undefined
+let warming: Promise<GlassEngine | null> | undefined
+
+// LINK_STATUS can block the main thread while a cold GPU compiles the shaders.
+// Check the non-blocking completion flag between tasks, leaving the CSS controls live.
+async function warmEngine(): Promise<GlassEngine | null> {
+  const linked = linkGlassProgram()
+  if (!linked) return null
+  const { gl, program, vs, fs } = linked
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  const deadline = performance.now() + 1800
+  while (parallel && !gl.isContextLost() && canRenderGlass() && performance.now() < deadline) {
+    if (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      engine = createEngine(linked)
+      return engine
+    }
+    await new Promise<void>(resolve => window.setTimeout(resolve, 32))
+  }
+  gl.deleteProgram(program)
+  gl.deleteShader(vs)
+  gl.deleteShader(fs)
+  return null
+}
+
+export function prepareGlassEngine(): Promise<GlassEngine | null> {
+  if (engine !== undefined) return Promise.resolve(engine)
+  return warming ??= warmEngine().finally(() => { warming = undefined })
+}
 
 /** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
 export function getGlassEngine(): GlassEngine | null {
-  if (typeof window === 'undefined') return null
-  if (engine === undefined) engine = createEngine()
-  return engine
+  if (!canRenderGlass()) return null
+  if (engine === undefined && !warming) engine = createEngine()
+  return engine ?? null
 }

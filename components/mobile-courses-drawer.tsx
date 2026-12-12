@@ -103,7 +103,7 @@ export function MobileCoursesDrawer({
           event.stopPropagation()
         }}
         className={`mentorship-portal m-drawer ${theme === 'dark' ? 'dark' : ''}`}>
-          <div className="m-drawer-header"><span><Image src="/images/hero/PAT-logo.png" alt="" width={32} height={32} />Mentorship</span><button type="button" className="m-icon-button" aria-label="Menü schließen" title="Menü schließen" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></div>
+          <div className="m-drawer-header"><span><Image src="/images/hero/PAT-logo.png" alt="" width={32} height={32} className="m-brand-logo" sizes="32px" />Mentorship</span><button type="button" className="m-icon-button" aria-label="Menü schließen" title="Menü schließen" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></div>
           {isAdmin ? <SidebarAdmin kurse={kurse} pages={pages} savedSidebarOrder={savedSidebarOrder}
             activeCourseId={activeCourseId} isAdmin onNavigate={() => setOpen(false)} /> : (
             <SidebarUser kurse={kurse} pages={pages.filter(page => page.published)}

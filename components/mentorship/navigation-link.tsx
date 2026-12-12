@@ -3,6 +3,7 @@
 import Link, { useLinkStatus } from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { ComponentProps } from 'react'
+import { shouldConserveResources } from '@/lib/device-resources'
 
 function NavigationHint() {
   const { pending } = useLinkStatus()
@@ -12,7 +13,7 @@ function NavigationHint() {
 export function MentorshipLink({ href, children, className, onMouseEnter, onFocus, onTouchStart, prefetch = false, ...props }: ComponentProps<typeof Link>) {
   const router = useRouter()
   const prepareDestination = () => {
-    if (typeof href === 'string' && href.startsWith('/mentorship')) router.prefetch(href)
+    if (typeof href === 'string' && href.startsWith('/mentorship') && !shouldConserveResources()) router.prefetch(href)
   }
 
   return <Link {...props} href={href} prefetch={prefetch} className={`m-navigation-link ${className ?? ''}`}

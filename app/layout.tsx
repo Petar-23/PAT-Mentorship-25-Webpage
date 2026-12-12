@@ -34,9 +34,11 @@ const geistMono = localFont({
   preload: false,
 })
 
-const sora = Sora({ 
+const sora = Sora({
   subsets: ['latin'],
   variable: '--font-sora',
+  // Landing and Mentorship use their own typefaces. Load Sora only where it is used.
+  preload: false,
   weight: ['400', '600', '700'],
 })
 

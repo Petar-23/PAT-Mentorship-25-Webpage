@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { shouldConserveResources } from '@/lib/device-resources'
 
 /**
  * Lehrplan: das 12-Monats-Lineal zeichnet sich beim Durchscrollen, die erreichte Phase wird aktiv und ihre Zeichnung entsteht.
@@ -244,6 +245,7 @@ function startLehrplan(root: HTMLElement): () => void {
 
 export function LehrplanMotion() {
   useEffect(() => {
+    if (shouldConserveResources()) return
     const root = document.getElementById('lehrplan-zeit')
     if (!root) return
     return startLehrplan(root)

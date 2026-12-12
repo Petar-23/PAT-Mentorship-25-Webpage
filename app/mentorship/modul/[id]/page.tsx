@@ -9,6 +9,8 @@ import { hasLearningMaterial } from '@/lib/mentorship-learning'
 import { getMentorshipAccessState } from '@/lib/mentorship-access'
 import { isWithinContentCutoff } from '@/lib/mentorship-lifetime-rule.mjs'
 
+export const metadata = { title: 'Lektionen' }
+
 type SearchParams = { [key: string]: string | string[] | undefined }
 
 interface Props {
@@ -113,7 +115,9 @@ export default async function MentorshipModulPage({
   const activeCourseId = modul.playlist?.id ?? null
 
   // Performance: Fortschritt direkt serverseitig und parallel laden → kein extra Client-Fetch nötig.
-  const initialWatchedVideoIds = watchedProgressRows.map((r) => r.videoId)
+  // Der Fortschritt wird parallel zur Zugriffsprüfung geladen. Nur IDs der sichtbaren Lektionen weitergeben.
+  const visibleVideoIds = new Set(allVideos.map(video => video.id))
+  const initialWatchedVideoIds = watchedProgressRows.map(row => row.videoId).filter(id => visibleVideoIds.has(id))
 
   return (
     <div className="m-workspace">
