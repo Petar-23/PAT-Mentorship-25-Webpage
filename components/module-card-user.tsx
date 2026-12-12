@@ -28,6 +28,8 @@ type Props = {
 export function ModuleCardUser({ modul, progress = null, courseName = '', entranceOrder = 0 }: Props) {
   const href = `/mentorship/modul/${modul.id}`
   const name = splitModuleName(modul.name)
+  const moduleNumber = name.number ?? String(entranceOrder + 1).padStart(2, '0')
+  const duration = formatLearningDuration(modul.totalDurationSeconds)
   const completed = Boolean(progress && progress.totalLessons > 0 && progress.completedLessons === progress.totalLessons)
 
   return (
@@ -38,18 +40,19 @@ export function ModuleCardUser({ modul, progress = null, courseName = '', entran
       style={{ '--m-card-delay': `${Math.min(entranceOrder, 5) * 40}ms` } as CSSProperties}
     >
       <div className="m-module-cover" data-image-state="loaded">
-        <ModuleCover seed={modul.id} motif={motifFor(courseName, modul.id)} code={'M-' + (name.number ?? String(entranceOrder + 1).padStart(2, '0'))} title={name.title} />
+        <ModuleCover seed={modul.id} motif={motifFor(courseName, modul.id)} />
       </div>
       <div className="m-module-content">
-        <div className="m-module-meta"><span>{modul.chaptersCount} Kapitel</span>{formatLearningDuration(modul.totalDurationSeconds) ? <span>{formatLearningDuration(modul.totalDurationSeconds)}</span> : null}</div>
-        <h2>{modul.name}</h2>
+        <div className="m-module-meta"><span>Modul {moduleNumber} · {modul.chaptersCount} Kapitel</span>{duration ? <span>{duration}</span> : null}</div>
+        <h2>{name.title}</h2>
         {modul.description ? <p className="m-module-description line-clamp-3">{modul.description}</p> : null}
         <div className="m-module-progress">
           <div className="m-module-progress-label">
-            <span>{completed ? 'Abgeschlossen' : progress ? `${progress.completedLessons} von ${progress.totalLessons} Lektionen` : 'Fortschritt nicht verfügbar'}</span>
-            {completed ? <CheckCircle aria-hidden="true" /> : progress ? <span>{progress.percent}%</span> : null}
+            <span>{completed ? 'Abgeschlossen' : !progress ? 'Fortschritt nicht verfügbar' : !progress.totalLessons ? 'Lektionen folgen'
+              : `${progress.completedLessons} von ${progress.totalLessons} ${progress.totalLessons === 1 ? 'Lektion' : 'Lektionen'}`}</span>
+            {completed ? <CheckCircle aria-hidden="true" /> : progress?.totalLessons ? <span>{progress.percent} %</span> : null}
           </div>
-          {progress && !completed ? <Progress value={progress.percent} aria-label={`Fortschritt in ${modul.name}`} /> : null}
+          {progress?.totalLessons && !completed ? <Progress value={progress.percent} aria-label={`Fortschritt in ${modul.name}`} /> : null}
         </div>
       </div>
     </Link>

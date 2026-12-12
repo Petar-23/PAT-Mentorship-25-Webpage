@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
+export const metadata = { title: 'Übersicht' }
 
 import { prisma, withPrismaRetry } from '@/lib/prisma'
 import { getMentorshipDashboardData } from '@/lib/mentorship-dashboard'

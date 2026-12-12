@@ -14,6 +14,10 @@ import Script from 'next/script'
 import { Button } from '@/components/ui/button'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { useToast } from '@/hooks/use-toast'
+import { hasLearningMaterial } from '@/lib/mentorship-learning'
+import { MentorshipLink } from '@/components/mentorship/navigation-link'
+
+const PLAYER_ORIGIN = 'https://iframe.mediadelivery.net'
 
 const LessonShowNotes = dynamic(() => import('./mentorship/lesson-show-notes').then((mod) => mod.LessonShowNotes))
 
@@ -50,6 +54,7 @@ type Video = {
 type Props = {
   activeVideo: Video | null
   activeChapterName: string | null
+  lessonPosition?: { current: number; total: number }
   onVideoUpdate: (updatedVideo: Video) => void
   onShowNotesUpdate: (videoId: string, showNotes: string | null) => void
   onVideoDelete?: (deletedVideoId: string) => void
@@ -58,7 +63,7 @@ type Props = {
   isAdmin: boolean
   onBack?: () => void
   onNextVideo?: () => void
-  nextVideoDisabled?: boolean
+  courseId?: string
   autoPlay?: boolean
 }
 
@@ -91,6 +96,7 @@ declare global {
 export function VideoPlayer({
   activeVideo,
   activeChapterName,
+  lessonPosition,
   onVideoUpdate,
   onShowNotesUpdate,
   onVideoDelete,
@@ -99,7 +105,7 @@ export function VideoPlayer({
   isAdmin,
   onBack,
   onNextVideo,
-  nextVideoDisabled = false,
+  courseId,
   autoPlay = false,
 }: Props) {
   const { container: portalContainer } = useMentorshipMobileNavigation()
@@ -134,7 +140,7 @@ export function VideoPlayer({
 
   const iframeSrc =
     activeVideo?.bunnyGuid
-      ? `https://iframe.mediadelivery.net/embed/${process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID}/${activeVideo.bunnyGuid}?autoplay=${
+      ? `${PLAYER_ORIGIN}/embed/${process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID}/${activeVideo.bunnyGuid}?autoplay=${
           autoPlay ? 'true' : 'false'
         }`
       : null
@@ -219,8 +225,8 @@ export function VideoPlayer({
 
     const message = { method: 'addEventListener', value: 'ended' }
     try {
-      win.postMessage(message, 'https://iframe.mediadelivery.net')
-      win.postMessage(JSON.stringify(message), 'https://iframe.mediadelivery.net')
+      win.postMessage(message, PLAYER_ORIGIN)
+      win.postMessage(JSON.stringify(message), PLAYER_ORIGIN)
     } catch {
       // ignore
     }
@@ -331,6 +337,7 @@ export function VideoPlayer({
         body: JSON.stringify({ watched, manual }),
       })
       if (!res.ok) throw new Error()
+      if (manual && !watched) autoMarkedRef.current.delete(videoId)
       onVideoWatchedChange?.(videoId, watched)
       return true
     } catch {
@@ -351,9 +358,7 @@ export function VideoPlayer({
     if (!activeVideo?.bunnyGuid) return
 
     const handler = (event: MessageEvent) => {
-      if (typeof event.origin === 'string' && !event.origin.includes('mediadelivery.net')) {
-        return
-      }
+      if (event.origin !== PLAYER_ORIGIN || !iframeRef.current || event.source !== iframeRef.current.contentWindow) return
 
       const raw = event.data
       const rawString = typeof raw === 'string' ? raw : null
@@ -392,19 +397,20 @@ export function VideoPlayer({
       if (!eventName || typeof eventName !== 'string') return
       const name = eventName.toLowerCase()
 
-      const isEnded = name === 'ended' || name.includes('ended') || name.includes('finish')
-      if (!isEnded) return
+      if (name !== 'ended' && name !== 'finish' && name !== 'finished') return
 
-      if (activeVideoWatched) return
+      if (activeVideoWatched || isSavingWatched) return
       if (autoMarkedRef.current.has(activeVideo.id)) return
 
       autoMarkedRef.current.add(activeVideo.id)
-      void persistWatched(activeVideo.id, true, false)
+      void persistWatched(activeVideo.id, true, false).then(saved => {
+        if (!saved) autoMarkedRef.current.delete(activeVideo.id)
+      })
     }
 
     window.addEventListener('message', handler)
     return () => window.removeEventListener('message', handler)
-  }, [isAdmin, activeVideo?.id, activeVideo?.bunnyGuid, activeVideoWatched, persistWatched])
+  }, [isAdmin, activeVideo?.id, activeVideo?.bunnyGuid, activeVideoWatched, isSavingWatched, persistWatched])
 
   const applyBunnyGuidToActiveVideo = (guid: string) => {
     if (!activeVideo) return
@@ -630,8 +636,11 @@ export function VideoPlayer({
         ) : null}
 
         <div className="min-w-0 flex-1">
-          {activeChapterName ? (
-            <p className="text-xs text-muted-foreground truncate">{activeChapterName}</p>
+          {activeChapterName || lessonPosition ? (
+            <p className="m-lesson-location">
+              {lessonPosition ? <span>Lektion {lessonPosition.current} von {lessonPosition.total}</span> : null}
+              {activeChapterName ? <span>{activeChapterName}</span> : null}
+            </p>
           ) : null}
 
           <div className="w-full">
@@ -661,7 +670,7 @@ export function VideoPlayer({
                 ].join(' ')}
                 onClick={isAdmin && activeVideo ? startEdit : undefined}
               >
-                <VideoHeading>
+                <VideoHeading aria-live={isAdmin ? undefined : 'polite'}>
                   {activeVideo ? activeVideo.title : 'Wähle eine Lektion aus'}
                 </VideoHeading>
               </div>
@@ -815,7 +824,8 @@ export function VideoPlayer({
               isEmbedRequested && iframeSrc ? (
                 <>
                   <iframe
-                          title={activeVideo?.title ?? 'Lektionsvideo'}
+                    key={activeVideo?.id}
+                    title={activeVideo?.title ?? 'Lektionsvideo'}
                     ref={iframeRef}
                     src={iframeSrc}
                     className={[
@@ -950,7 +960,7 @@ export function VideoPlayer({
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : !isAdmin && activeVideo ? (
+            ) : !isAdmin && activeVideo && hasLearningMaterial(activeVideo) ? (
               <div className="m-lesson-buttons">
                 <GlassButton
                   size="lg"
@@ -981,16 +991,23 @@ export function VideoPlayer({
                   {isSavingWatched ? 'Wird gespeichert…' : activeVideoWatched ? 'Abgeschlossen' : 'Abschließen'}
                 </GlassButton>
 
-                <GlassButton
-                  material="tinted"
-                  size="lg"
-                  icon={<ArrowRight aria-hidden="true" />}
-                  onClick={onNextVideo}
-                  disabled={!onNextVideo || nextVideoDisabled}
-                  className="m-glass-primary m-glass-lesson-button"
-                >
-                  Nächste Lektion
-                </GlassButton>
+                {onNextVideo ? (
+                  <GlassButton
+                    material="tinted"
+                    size="lg"
+                    icon={<ArrowRight aria-hidden="true" />}
+                    onClick={onNextVideo}
+                    className="m-glass-primary m-glass-lesson-button"
+                  >
+                    Nächste Lektion
+                  </GlassButton>
+                ) : (
+                  <GlassButton asChild size="lg" material="tinted" className="m-glass-primary m-glass-lesson-button" icon={<ArrowRight aria-hidden="true" />}>
+                    <MentorshipLink href={courseId ? `/mentorship/${courseId}` : '/mentorship/kurse'}>
+                      {courseId ? 'Alle Module' : 'Alle Kurse'}
+                    </MentorshipLink>
+                  </GlassButton>
+                )}
               </div>
             ) : null}
           </div>

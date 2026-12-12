@@ -11,6 +11,8 @@ import { mentorshipSans, mentorshipSerif } from './fonts'
 import './mentorship.css'
 import './liquid-glass.css'
 
+export const metadata = { robots: { index: false, follow: false } }
+
 export default async function CoursesLayout({ children }: { children: ReactNode }) {
   const { userId, sessionClaims } = await auth()
 

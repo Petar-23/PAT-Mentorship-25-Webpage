@@ -2,7 +2,7 @@
 
 'use client'
 
-import { learningPercent } from '@/lib/mentorship-learning'
+import { hasLearningMaterial, learningPercent, lessonUrl, selectModuleLesson } from '@/lib/mentorship-learning'
 import { MentorshipLoadingIndicator, MentorshipOutlineLoading } from '@/components/mentorship/loading-state'
 
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -80,11 +80,11 @@ export function ModulDetailClient({
   const videoParam = searchParams.get('video')
 
   const [localModul, setLocalModul] = useState(modul)
-  const [activeVideoId, setActiveVideoId] = useState<string | null>(initialVideoId)
+  const [adminVideoId, setActiveVideoId] = useState<string | null>(initialVideoId)
   const [watchedVideoIds, setWatchedVideoIds] = useState<string[]>(initialWatchedVideoIds ?? [])
-  const [mobileView, setMobileView] = useState<'player' | 'content'>(() =>
-    view === 'content' || (view !== 'player' && !videoParam) ? 'content' : 'player'
-  )
+  const showContent = view === 'content' || (view !== 'player' && !videoParam)
+  const [adminContent, setAdminContent] = useState(showContent)
+  const playerScroll = useRef<HTMLDivElement>(null)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const lastViewedSentRef = useRef<string | null>(null)
   const adminMutationControllersRef = useRef<Set<AbortController>>(new Set())
@@ -107,7 +107,8 @@ export function ModulDetailClient({
   const [tempChapterName, setTempChapterName] = useState('')
 
   const allVideos = useMemo(
-    () => localModul.chapters.flatMap((chapter) => chapter.videos),
+    () => [...localModul.chapters].sort((a, b) => a.order - b.order)
+      .flatMap(chapter => [...chapter.videos].sort((a, b) => a.order - b.order)),
     [localModul.chapters]
   )
   const watchedVideoIdSet = useMemo(() => new Set(watchedVideoIds), [watchedVideoIds])
@@ -119,7 +120,6 @@ export function ModulDetailClient({
     setWatchedVideoIds(initialWatchedVideoIds ?? [])
     setEditingChapterId(null)
     setTempChapterName('')
-    lastViewedSentRef.current = null
   }, [initialVideoId, initialWatchedVideoIds, modul])
 
   useEffect(() => {
@@ -130,82 +130,58 @@ export function ModulDetailClient({
     }
   }, [])
 
-  // Automatisch das erste Video mit bunnyGuid auswählen (beim initialen Laden)
-  // Oder das Video aus dem URL-Parameter verwenden (z.B. von Discord-Links)
-  useEffect(() => {
-    if (activeVideoId) return // Nur beim ersten Laden ausführen
-
-    // Prüfe zuerst, ob ein video Parameter in der URL vorhanden ist
-    if (videoParam) {
-      const videoFromUrl = allVideos.find((v) => v.id === videoParam)
-
-      if (videoFromUrl) {
-        setActiveVideoId(videoFromUrl.id)
-        return
-      }
-    }
-
-    // Fallback: Erstes Video mit bunnyGuid
-    const firstVideoWithGuid = allVideos.find((v) => v.bunnyGuid !== null)
-
-    if (firstVideoWithGuid) {
-      setActiveVideoId(firstVideoWithGuid.id)
-    }
-  }, [activeVideoId, allVideos, videoParam])
-
-  // URL → State sync (z.B. wenn User direkt /...?view=content öffnet)
-  useEffect(() => {
-    setMobileView(view === 'content' || (view !== 'player' && !videoParam) ? 'content' : 'player')
-  }, [view, videoParam, modul.id])
-
-  // "Zuletzt angesehen" speichern (für /mentorship Dashboard → Weiterlernen)
-  useEffect(() => {
-    if (isAdmin) return
-    if (!activeVideoId) return
-    if (lastViewedSentRef.current === activeVideoId) return
-
-    lastViewedSentRef.current = activeVideoId
-
-    try {
-      void fetch('/api/playback/last-viewed', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ videoId: activeVideoId }),
-        keepalive: true,
-      })
-    } catch {
-      // ignore
-    }
-  }, [activeVideoId, isAdmin])
-
-  const activeVideo = useMemo(
-    () => allVideos.find((video) => video.id === activeVideoId),
-    [activeVideoId, allVideos]
+  // Mitglieder navigieren per URL, inklusive Zurück/Vorwärts und Links aus Discord.
+  // Beim Bearbeiten bleibt die Auswahl lokal, auch für neu angelegte Lektionen.
+  const activeVideoId = isAdmin ? adminVideoId : videoParam || initialVideoId
+  const { active: activeVideo, nextVideoId, totalLessons, completedLessons, position } = useMemo(
+    () => selectModuleLesson(allVideos, activeVideoId, watchedVideoIdSet, isAdmin),
+    [allVideos, activeVideoId, watchedVideoIdSet, isAdmin]
   )
-
-  const activeChapter = useMemo(
-    () => localModul.chapters.find((chapter) => chapter.videos.some((video) => video.id === activeVideoId)),
-    [activeVideoId, localModul.chapters]
-  )
-
-  const orderedVideoIds = useMemo(() => {
-    const chapters = [...(localModul.chapters || [])].sort((a, b) => (a.order || 0) - (b.order || 0))
-    return chapters.flatMap((ch) =>
-      [...(ch.videos || [])].sort((a, b) => (a.order || 0) - (b.order || 0)).map((v) => v.id)
-    )
-  }, [localModul.chapters])
-
-  const nextVideoId = useMemo(() => {
-    if (!activeVideoId) return null
-    const idx = orderedVideoIds.indexOf(activeVideoId)
-    if (idx === -1) return null
-    return orderedVideoIds[idx + 1] ?? null
-  }, [activeVideoId, orderedVideoIds])
-
-  const totalLessons = allVideos.length
-  const completedLessons = watchedVideoIds.length
+  const activeChapter = localModul.chapters.find(chapter => chapter.videos.some(video => video.id === activeVideo?.id))
   const progressPercent = learningPercent(completedLessons, totalLessons)
+  const missingLesson = !isAdmin && Boolean(videoParam) && !activeVideo
+  const showPlayer = isDesktop || !(isAdmin ? adminContent : showContent || missingLesson)
+  const lastViewedId = !isAdmin && showPlayer && activeVideo && hasLearningMaterial(activeVideo) ? activeVideo.id : null
+
+  function openLesson(id: string) {
+    if (isAdmin) {
+      setActiveVideoId(id)
+      setAdminContent(false)
+      return
+    }
+    const url = lessonUrl(window.location.href, id, 'player')
+    if (window.location.href !== url) window.history.pushState(null, '', url)
+  }
+
+  function showOutline() {
+    if (isAdmin) {
+      setAdminContent(true)
+      return
+    }
+    window.history.replaceState(null, '', lessonUrl(window.location.href, activeVideoId, 'content'))
+  }
+
+  useEffect(() => {
+    if (playerScroll.current) playerScroll.current.scrollTop = 0
+  }, [activeVideoId, showPlayer])
+
+  // Die Inhaltsübersicht allein ist kein Lektionsaufruf. Auch Platzhalter zählen hier nicht.
+  useEffect(() => {
+    if (!lastViewedId || lastViewedSentRef.current === lastViewedId) return
+    lastViewedSentRef.current = lastViewedId
+    void fetch('/api/playback/last-viewed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ videoId: lastViewedId }),
+      keepalive: true,
+    }).then(async response => {
+      if (!response.ok || (await response.json()).ok === false) throw new Error('Playback state unavailable')
+    }).catch(() => {
+      // Bei einem erneuten Öffnen einen weiteren Versuch zulassen.
+      if (lastViewedSentRef.current === lastViewedId) lastViewedSentRef.current = null
+    })
+  }, [lastViewedId])
 
   // Performance: `watchedVideoIds` kommt serverseitig als Prop (kein extra Fetch nötig).
 
@@ -626,67 +602,16 @@ export function ModulDetailClient({
     }
   }
 
-  // Mobile Screen: Content (Middle-Sidebar) als „normale“ Full-Screen Ansicht
-  // (kein Drawer, kein Video-Player im Hintergrund).
-  //
-  // Wichtig: Dieser Block muss NACH den Handler-Definitionen stehen (sonst ReferenceError/TDZ).
-  if (!isDesktop && mobileView === 'content') {
-    return (
-      <div className="m-lesson-workspace">
-        <MiddleSidebar
-          modul={localModul}
-          courseTitle={localModul.playlist?.name ?? null}
-          courseId={localModul.playlist?.id ?? null}
-          activeVideoId={activeVideoId}
-          onVideoClick={(id) => {
-            setActiveVideoId(id)
-            setMobileView('player')
-          }}
-          watchedVideoIds={watchedVideoIds}
-          isAdmin={isAdmin}
-          userProgress={
-            !isAdmin
-              ? {
-                  percent: progressPercent,
-                  completedLessons,
-                  totalLessons,
-                }
-              : undefined
-          }
-          editingChapterId={editingChapterId}
-          tempChapterName={tempChapterName}
-          onChapterEditStart={(id, name) => {
-            setEditingChapterId(id)
-            setTempChapterName(name)
-          }}
-          onChapterEditSave={handleChapterNameSave}
-          onChapterEditCancel={() => {
-            setEditingChapterId(null)
-            setTempChapterName('')
-          }}
-          onTempChapterNameChange={setTempChapterName}
-          onVideosReorder={handleVideosReorder}
-          onMoveChapterUp={(id) => handleMoveChapter('up', id)}
-          onMoveChapterDown={(id) => handleMoveChapter('down', id)}
-          onAddVideo={handleAddVideo}
-          onAddChapter={handleAddChapter}
-          onChaptersReorder={handleChaptersReorder}
-          onDeleteChapter={handleChapterDelete}
-        />
-      </div>
-    )
-  }
-
   return (
     <div className="m-lesson-workspace">
-      {/* Desktop: MiddleSidebar dauerhaft sichtbar */}
-      {isDesktop ? (
+      {isDesktop || !showPlayer ? (
         <MiddleSidebar
           modul={localModul}
           courseTitle={localModul.playlist?.name ?? null}
           courseId={localModul.playlist?.id ?? null}
           activeVideoId={activeVideoId}
-          onVideoClick={setActiveVideoId}
+          onVideoClick={openLesson}
+          missingLesson={missingLesson}
           watchedVideoIds={watchedVideoIds}
           isAdmin={isAdmin}
           userProgress={
@@ -724,31 +649,25 @@ export function ModulDetailClient({
       )}
 
       {/* Video + Mobile Controls */}
-      <div className="m-player-scroll">
+      {showPlayer ? <div className="m-player-scroll" ref={playerScroll}>
         <div className="min-h-0">
           <VideoPlayer
             activeVideo={activeVideo || null}
             activeChapterName={activeChapter?.name || null}
+            lessonPosition={position > 0 && !isAdmin ? { current: position, total: totalLessons } : undefined}
             onVideoUpdate={handleVideoUpdate}
             onShowNotesUpdate={handleShowNotesUpdate}
             onVideoDelete={handleVideoDelete}
             activeVideoWatched={activeVideoId ? watchedVideoIdSet.has(activeVideoId) : false}
             onVideoWatchedChange={handleWatchedChange}
             isAdmin={isAdmin}
-            onBack={!isDesktop ? () => setMobileView('content') : undefined}
-            onNextVideo={
-              nextVideoId
-                ? () => {
-                    setActiveVideoId(nextVideoId)
-                    setMobileView('player')
-                  }
-                : undefined
-            }
-            nextVideoDisabled={!nextVideoId}
+            onBack={!isDesktop ? showOutline : undefined}
+            onNextVideo={nextVideoId ? () => openLesson(nextVideoId) : undefined}
+            courseId={localModul.playlist?.id}
             autoPlay={false}
           />
         </div>
-      </div>
+      </div> : null}
     </div>
   )
 }

@@ -41,6 +41,20 @@ export type CourseLearningProgress = {
   percent: number | null
 }
 
+export type LearningStatus = 'all' | 'open' | 'started' | 'done'
+
+export function matchesLearningStatus(
+  status: LearningStatus,
+  progress?: Pick<CourseLearningProgress, 'totalLessons' | 'completedLessons'>,
+) {
+  if (status === 'all') return true
+  if (!progress?.totalLessons || progress.completedLessons === null) return false
+  const { completedLessons, totalLessons } = progress
+  if (status === 'open') return completedLessons === 0
+  if (status === 'done') return completedLessons === totalLessons
+  return completedLessons > 0 && completedLessons < totalLessons
+}
+
 export type NewLearningContent = {
   videoId: string
   videoTitle: string
@@ -71,6 +85,38 @@ export function formatLearningDuration(seconds: number | null | undefined): stri
 // Material presence is enough for a recommendation; it does not certify video encoding/readiness.
 export function hasLearningMaterial(video: { bunnyGuid: string | null; pdfUrl: string | null }): boolean {
   return Boolean(video.bunnyGuid?.trim() || video.pdfUrl?.trim())
+}
+
+type ModuleLesson = Pick<LearningVideo, 'id' | 'bunnyGuid' | 'pdfUrl'>
+
+/** Match only lessons in this module. A missing deep link must never overwrite the member's last lesson. */
+export function selectModuleLesson<T extends ModuleLesson>(
+  lessons: readonly T[],
+  videoId: string | null,
+  watched: ReadonlySet<string>,
+  isAdmin: boolean,
+) {
+  const index = lessons.findIndex(lesson => lesson.id === videoId && (isAdmin || hasLearningMaterial(lesson)))
+  const active = lessons[index]
+  const next = index < 0 ? null : lessons.find((lesson, i) => i > index && (isAdmin || hasLearningMaterial(lesson)))
+  const completedLessons = lessons.reduce((count, lesson) => count + Number(watched.has(lesson.id)), 0)
+  return {
+    active,
+    nextVideoId: next?.id ?? null,
+    completedLessons,
+    totalLessons: lessons.length,
+    position: index + 1,
+  }
+}
+
+/** Keep other parameters (e.g. the source of a shared link) when moving between lessons. */
+export function lessonUrl(href: string, videoId: string | null, view: 'player' | 'content') {
+  const url = new URL(href)
+  if (videoId) url.searchParams.set('video', videoId)
+  else url.searchParams.delete('video')
+  if (view === 'content') url.searchParams.set('view', 'content')
+  else url.searchParams.delete('view')
+  return url.href
 }
 
 function compareOrder(a: Ordered, b: Ordered): number {

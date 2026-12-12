@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { notFound } from 'next/navigation'
 import { Sidebar } from '@/components/Sidebar'
 import { SeeheimMeetupDetails } from '@/components/mentorship/seeheim-meetup'
+import { SeeheimTicketPanel } from '@/components/mentorship/seeheim-ticket-panel'
 import { getIsAdmin } from '@/lib/authz'
 import { canSeeSeeheimMeetup, seeheimMeetupEnv } from '@/lib/seeheim-meetup.mjs'
 import { getSeeheimSalesOverview, getSeeheimTicketView } from '@/lib/seeheim-tickets'
@@ -34,7 +35,7 @@ export default async function SeeheimMeetupPage({ searchParams = Promise.resolve
         <Sidebar kurse={kurseForSidebar} pages={pagesForSidebar} savedSidebarOrder={savedSidebarOrder} isAdmin={isAdmin} />
       </div>
       <div className="m-page-scroll">
-        <SeeheimMeetupDetails campusImageSrc={campusImageSrc} ticket={ticket} preview={env.publicFlag !== '1'}
+        <SeeheimMeetupDetails campusImageSrc={campusImageSrc} ticket={<SeeheimTicketPanel view={ticket} />} preview={env.publicFlag !== '1'}
           sales={sales ? <SeeheimSalesPanel overview={sales} /> : null} />
       </div>
     </div>

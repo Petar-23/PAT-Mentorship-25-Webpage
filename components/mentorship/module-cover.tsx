@@ -1,7 +1,7 @@
 // Generated PAT Mentorship module covers in the PAT Dark Architekt style.
 // Shared drawing logic with the iOS app (mobile/src/Art.tsx): drafting sheet, cream line work,
 // red hatching on the core object, title block. Deterministic per module id.
-import { useId, type ReactNode } from 'react'
+import { memo, useId, type ReactNode } from 'react'
 
 const cream = '#ECE4D8';
 const grey = '#9AA2A7';
@@ -19,8 +19,6 @@ function rng(seed: number) {
   let s = seed || 1;
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
-
-function clip(text: string, n: number) { return text.length > n ? text.slice(0, n - 1) + '…' : text; }
 
 const motifs: Motif[] = ['foundation', 'structure', 'calendar', 'tape', 'zone', 'compass'];
 
@@ -40,17 +38,16 @@ export function motifFor(name: string, key: string): Motif {
 
 type DrawProps = { r: () => number; W: number; H: number };
 
-let hatchSeq = 0;
 function Hatch({ x, y, w, h, id, accent = true }: { x: number; y: number; w: number; h: number; id?: string; accent?: boolean }) {
   // Drawn as clipped 45° lines: SVG patterns with transforms are unreliable in react-native-svg.
-  const clip = (id ?? 'hz') + 'z' + (hatchSeq++);
+  const clip = (id ?? 'hz') + 'z' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const stroke = accent ? red : cream;
-  const lines = [];
-  for (let d = -h; d < w; d += 7) lines.push(<line key={d} x1={x + d} y1={y + h} x2={x + d + h} y2={y} stroke={stroke} strokeWidth={1} opacity={accent ? .85 : .45}/>);
+  let lines = ''
+  for (let d = -h; d < w; d += 7) lines += `M${x + d} ${y + h}l${h} ${-h}`
   return <g>
     <defs><clipPath id={clip}><rect x={x} y={y} width={w} height={h}/></clipPath></defs>
     <rect x={x} y={y} width={w} height={h} fill={ink}/>
-    <g clipPath={`url(#${clip})`}>{lines}</g>
+    <path d={lines} clipPath={`url(#${clip})`} stroke={stroke} fill="none" opacity={accent ? .85 : .45}/>
     <rect x={x} y={y} width={w} height={h} fill="none" stroke={stroke} strokeWidth={1.6}/>
   </g>;
 }
@@ -137,21 +134,25 @@ function Tape({ r, W, H, id }: DrawProps & { id: string }) {
   const step = (x1 - x0) / n;
   let p = mid;
   const marker = 3 + Math.floor(r() * (n - 5));
+  const candles = [];
+  for (let i = 0; i < n; i++) {
+    const o = p, c = p + (r() - .5) * 46;
+    p = Math.min(H - 80, Math.max(70, c));
+    const hi = Math.min(o, c) - 6 - r() * 12, lo = Math.max(o, c) + 6 + r() * 12;
+    const x = x0 + i * step + step / 2;
+    const bear = c > o;
+    candles.push({ x, hi, lo, o, c, bear });
+  }
   return <g>
     <Hatch x={x0 + marker * step - 4} y={52} w={step * 2 + 8} h={H - 116} id={id} accent/>
     <line x1={x0} y1={H - 52} x2={x1} y2={H - 52} stroke={cream} strokeWidth={1.2}/>
     {Array.from({ length: n + 1 }, (_, i) => <line key={'t' + i} x1={x0 + i * step} y1={H - 52} x2={x0 + i * step} y2={H - (i % 3 === 0 ? 62 : 57)} stroke={cream} strokeWidth={1}/>)}
-    {Array.from({ length: n }, (_, i) => {
-      const o = p, c = p + (r() - .5) * 46;
-      p = Math.min(H - 80, Math.max(70, c));
-      const hi = Math.min(o, c) - 6 - r() * 12, lo = Math.max(o, c) + 6 + r() * 12;
-      const x = x0 + i * step + step / 2;
-      const bear = c > o;
-      return <g key={i}>
+    {candles.map(({ x, hi, lo, o, c, bear }, i) => (
+      <g key={i}>
         <line x1={x} y1={hi} x2={x} y2={lo} stroke={cream} strokeWidth={1.2}/>
         <rect x={x - step * .26} y={Math.min(o, c)} width={step * .52} height={Math.max(3, Math.abs(c - o))} fill={bear ? grey : ink} fillOpacity={bear ? .55 : 1} stroke={cream} strokeWidth={1.2}/>
-      </g>;
-    })}
+      </g>
+    ))}
   </g>;
 }
 
@@ -190,36 +191,42 @@ function BgCandles({ seed, W, H }: { seed: string; W: number; H: number }) {
   const r = rng(hash(seed + ':bg'))
   const n = 26, step = (W - 40) / n
   let p = H * (.35 + r() * .3)
-  const out = []
+  // Batch equal strokes into paths so a course with many modules keeps a small DOM.
+  let wicks = '', outlined = '', filled = ''
   for (let i = 0; i < n; i++) {
     const o = p, c = Math.min(H - 40, Math.max(40, o + (r() - .5) * 26 + (r() - .5) * 6))
     p = c
     const hi = Math.min(o, c) - 4 - r() * 10, lo = Math.max(o, c) + 4 + r() * 10, x = 20 + i * step + step / 2
-    out.push(<g key={i}>
-      <line x1={x} y1={hi} x2={x} y2={lo} stroke={cream} strokeWidth={1}/>
-      <rect x={x - step * .28} y={Math.min(o, c)} width={step * .56} height={Math.max(2, Math.abs(c - o))} fill={c > o ? cream : 'none'} fillOpacity={.5} stroke={cream} strokeWidth={1}/>
-    </g>)
+    wicks += `M${x.toFixed(1)} ${hi.toFixed(1)}V${lo.toFixed(1)}`
+    const body = `M${(x - step * .28).toFixed(1)} ${Math.min(o, c).toFixed(1)}h${(step * .56).toFixed(1)}v${Math.max(2, Math.abs(c - o)).toFixed(1)}h-${(step * .56).toFixed(1)}Z`
+    if (c > o) filled += body
+    else outlined += body
   }
-  return <g opacity={.1}>{out}</g>
+  return <g opacity={.1} stroke={cream} fill="none">
+    <path d={wicks}/>
+    <path d={outlined}/>
+    <path d={filled} fill={cream} fillOpacity={.5}/>
+  </g>
 }
 
 const drawings: Record<Motif, (p: DrawProps & { id: string }) => ReactNode> = {
   foundation: Foundation, structure: Structure, calendar: Calendar, tape: Tape, zone: Zone, compass: Compass,
 };
 
-const fonts = {
-  mono: "var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace",
-  serif: "var(--font-mentorship-serif, Georgia), 'Times New Roman', serif",
+const W = 400, H = 250
+function gridLines(step: number) {
+  let path = ''
+  for (let x = 0; x < W; x += step) path += `M${x} 0V${H}`
+  for (let y = 0; y < H; y += step) path += `M0 ${y}H${W}`
+  return path
 }
+const fineGrid = gridLines(12)
+const coarseGrid = gridLines(60)
 
-export function ModuleCover({ seed, motif, index, code, title, compact = false, className }: {
-  seed: string; motif: Motif; index?: string | null; code?: string; title?: string; compact?: boolean; className?: string
-}) {
-  const W = 400, H = 250
+export const ModuleCover = memo(function ModuleCover({ seed, motif }: { seed: string; motif: Motif }) {
   const id = 'mc' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  hatchSeq = 0
   const art = drawings[motif]({ r: rng(hash(seed)), W, H, id: id + 'h' })
-  return <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"
+  return <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true"
     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }}>
     <defs>
       <radialGradient id={id + 'r'} cx="55%" cy="42%" r="80%">
@@ -230,21 +237,17 @@ export function ModuleCover({ seed, motif, index, code, title, compact = false, 
       <clipPath id={id + 'c'}><rect x={14} y={14} width={W - 28} height={H - 28}/></clipPath>
     </defs>
     <rect width={W} height={H} fill={`url(#${id}r)`}/>
-    {!compact ? <g>
-      {Array.from({ length: Math.ceil(W / 12) }, (_, i) => <line key={'fv' + i} x1={i * 12} y1={0} x2={i * 12} y2={H} stroke="rgba(251,241,231,0.045)" strokeWidth={.6}/>)}
-      {Array.from({ length: Math.ceil(H / 12) }, (_, i) => <line key={'fh' + i} x1={0} y1={i * 12} x2={W} y2={i * 12} stroke="rgba(251,241,231,0.045)" strokeWidth={.6}/>)}
-      {Array.from({ length: Math.ceil(W / 60) }, (_, i) => <line key={'cv' + i} x1={i * 60} y1={0} x2={i * 60} y2={H} stroke="rgba(251,241,231,0.085)" strokeWidth={.8}/>)}
-      {Array.from({ length: Math.ceil(H / 60) }, (_, i) => <line key={'ch' + i} x1={0} y1={i * 60} x2={W} y2={i * 60} stroke="rgba(251,241,231,0.085)" strokeWidth={.8}/>)}
-    </g> : null}
+    <path d={fineGrid} fill="none" stroke="rgba(251,241,231,0.045)" strokeWidth={.6}/>
+    <path d={coarseGrid} fill="none" stroke="rgba(251,241,231,0.085)" strokeWidth={.8}/>
     <rect x={8} y={8} width={W - 16} height={H - 16} fill="none" stroke={cream} strokeOpacity={.28} strokeWidth={1.2}/>
     <rect x={14} y={14} width={W - 28} height={H - 28} fill="none" stroke={cream} strokeOpacity={.16} strokeWidth={.8}/>
     <g clipPath={`url(#${id}c)`}><BgCandles seed={seed} W={W} H={H}/><g transform="translate(62 0)">{art}</g></g>
-    {index ? <text x={compact ? 28 : 30} y={compact ? 62 : 70} fill={cream} fontFamily={fonts.serif} fontWeight={600} fontSize={compact ? 46 : 52} style={{ letterSpacing: '-1.5px' }}>{index}</text> : null}
   </svg>
-}
+})
 
 /** "01 - Core Content" → { number: '01', title: 'Core Content' } */
 export function splitModuleName(name: string) {
-  const m = /^\s*(\d{1,3})\s*[-–.:]\s*(.+)$/.exec(name)
+  // Keep dates (e.g. 12.02.2026) intact.
+  const m = /^\s*(\d{1,3})\s*(?:[-–:]\s*|\.\s+)(.+)$/.exec(name)
   return m ? { number: m[1].padStart(2, '0'), title: m[2] } : { number: null, title: name }
 }
