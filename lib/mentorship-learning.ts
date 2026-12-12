@@ -43,6 +43,21 @@ export type CourseLearningProgress = {
 
 export type LearningStatus = 'all' | 'open' | 'started' | 'done'
 
+export type ChartTopic = 'gap' | 'liquidity' | 'structure'
+
+export function chartTopic(title: string): ChartTopic | null {
+  if (/\b(?:fvgs?|fair[\s-]*value[\s-]*gaps?)\b/i.test(title)) return 'gap'
+  if (/\bliquidit(?:ät|aet|y)|\b(?:lq|bsl|ssl)\b/i.test(title)) return 'liquidity'
+  if (/\b(?:marktstruktur|market[\s-]*structure)\b/i.test(title)) return 'structure'
+  return null
+}
+
+/** Prefer the specific lesson over a broader module name. */
+export function learningArtwork(target: LearningTarget): ChartTopic {
+  if (target.kind !== 'lesson') return 'structure'
+  return chartTopic(target.videoTitle) ?? chartTopic(target.moduleName) ?? 'structure'
+}
+
 export function matchesLearningStatus(
   status: LearningStatus,
   progress?: Pick<CourseLearningProgress, 'totalLessons' | 'completedLessons'>,

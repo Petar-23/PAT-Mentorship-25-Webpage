@@ -2,13 +2,14 @@
 // Shared drawing logic with the iOS app (mobile/src/Art.tsx): drafting sheet, cream line work,
 // red hatching on the core object, title block. Deterministic per module id.
 import { memo, useId, type ReactNode } from 'react'
+import { chartTopic } from '@/lib/mentorship-learning'
 
 const cream = '#ECE4D8';
 const grey = '#9AA2A7';
 const red = '#DE7461';
 const ink = '#0E1316';
 
-export type Motif = 'foundation' | 'structure' | 'calendar' | 'tape' | 'zone' | 'compass';
+export type Motif = 'foundation' | 'structure' | 'calendar' | 'tape' | 'zone' | 'liquidity' | 'compass';
 
 function hash(input: string) {
   let h = 2166136261;
@@ -22,8 +23,10 @@ function rng(seed: number) {
 
 const motifs: Motif[] = ['foundation', 'structure', 'calendar', 'tape', 'zone', 'compass'];
 
-/** Picks the drawing for a course from its name, falling back to a stable choice. */
-export function motifFor(name: string, key: string): Motif {
+/** A named setup on the module takes priority over the general course illustration. */
+export function motifFor(name: string, key: string, moduleTitle = ''): Motif {
+  const topic = chartTopic(moduleTitle) ?? chartTopic(name);
+  if (topic) return topic === 'gap' ? 'zone' : topic;
   const n = name.toLowerCase();
   if (/core|kern|basis|grundlag|fundament/.test(n)) return 'foundation';
   if (/advanced|fortgeschritt|profi|master/.test(n)) return 'structure';
@@ -31,7 +34,7 @@ export function motifFor(name: string, key: string): Motif {
   if (/daily|täglich|tages/.test(n)) return 'tape';
   if (/weekly|review|woche|monat|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember/.test(n)) return 'calendar';
   if (/live|tape|session|stream/.test(n)) return 'tape';
-  if (/fvg|gap|order ?block|zone|liquid/.test(n)) return 'zone';
+  if (/gap|order ?block|zone/.test(n)) return 'zone';
   if (/psych|mindset|plan|risk|risiko|algo|indikator|code/.test(n)) return 'compass';
   return motifs[hash(key) % motifs.length];
 }
@@ -156,18 +159,31 @@ function Tape({ r, W, H, id }: DrawProps & { id: string }) {
   </g>;
 }
 
+function Liquidity({ id }: DrawProps & { id: string }) {
+  return <g>
+    <Hatch x={80} y={45} w={180} h={20} id={id + 'above'} />
+    <Hatch x={127} y={185} w={133} h={20} id={id + 'below'} />
+    <path d="M80 76H260M127 174H260" stroke={grey} strokeDasharray="3 4" />
+    <path d="M34 146L80 76L127 174L174 76L221 174L256 111" fill="none" stroke={cream} strokeWidth={2} />
+    {[[80, 76], [127, 174], [174, 76], [221, 174]].map(([x, y]) =>
+      <circle key={x} cx={x} cy={y} r={3.5} fill={cream} />)}
+  </g>;
+}
+
 /** Zones / concepts: the FVG construction — three candles and a hatched gap with CE line. */
-function Zone({ r, W, H, id }: DrawProps & { id: string }) {
+function Zone({ r, W, id }: DrawProps & { id: string }) {
   const cx = 70, gapTop = 96 + r() * 20, gapBot = gapTop + 42 + r() * 16;
   const cw = 30, gap = 64;
+  const firstHigh = cx + cw / 2, thirdLow = firstHigh + gap * 2;
+  const end = W - 135;
   return <g>
-    <Hatch x={cx - 10} y={gapTop} w={W - 250} h={gapBot - gapTop} id={id}/>
-    <line x1={cx - 10} y1={(gapTop + gapBot) / 2} x2={cx - 10 + W - 250} y2={(gapTop + gapBot) / 2} stroke={cream} strokeDasharray="3 4" strokeWidth={.8} opacity={.6}/>
-    <line x1={cx + cw / 2} y1={gapBot} x2={cx + cw / 2} y2={gapBot + 24} stroke={cream} strokeWidth={1.2}/>
+    <Hatch x={firstHigh} y={gapTop} w={end - firstHigh} h={gapBot - gapTop} id={id}/>
+    <line x1={firstHigh} y1={(gapTop + gapBot) / 2} x2={end} y2={(gapTop + gapBot) / 2} stroke={cream} strokeDasharray="3 4" strokeWidth={.8} opacity={.6}/>
+    <line x1={firstHigh} y1={gapBot} x2={firstHigh} y2={gapBot + 24} stroke={cream} strokeWidth={1.2}/>
     <rect x={cx} y={gapBot + 24} width={cw} height={30} fill={ink} stroke={cream} strokeWidth={1.4}/>
     <rect x={cx + gap} y={gapTop - 34} width={cw} height={gapBot - gapTop + 88} fill={ink} stroke={cream} strokeWidth={1.4}/>
-    <line x1={cx + gap * 2 + cw / 2} y1={gapTop} x2={cx + gap * 2 + cw / 2} y2={gapTop - 28} stroke={cream} strokeWidth={1.2}/>
-    <rect x={cx + gap * 2} y={gapTop - 62} width={cw} height={30} fill={ink} stroke={cream} strokeWidth={1.4}/>
+    <line x1={thirdLow} y1={gapTop} x2={thirdLow} y2={gapTop - 28} stroke={cream} strokeWidth={1.2}/>
+    <rect x={cx + gap * 2} y={gapTop - 58} width={cw} height={30} fill={ink} stroke={cream} strokeWidth={1.4}/>
     <Dim x1={cx - 26} y1={gapTop} x2={cx - 26} y2={gapBot}/>
   </g>;
 }
@@ -210,7 +226,7 @@ function BgCandles({ seed, W, H }: { seed: string; W: number; H: number }) {
 }
 
 const drawings: Record<Motif, (p: DrawProps & { id: string }) => ReactNode> = {
-  foundation: Foundation, structure: Structure, calendar: Calendar, tape: Tape, zone: Zone, compass: Compass,
+  foundation: Foundation, structure: Structure, calendar: Calendar, tape: Tape, zone: Zone, liquidity: Liquidity, compass: Compass,
 };
 
 const W = 400, H = 250

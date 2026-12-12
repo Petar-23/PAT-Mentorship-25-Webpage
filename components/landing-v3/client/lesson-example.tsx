@@ -35,18 +35,18 @@ const steps = [
 const x = (index: number) => 30 + 58 * index
 
 function LessonChart({ step }: { step: number }) {
-  const high = candles[3].high
-  const low = candles[5].low
+  const firstHigh = candles[3].high
+  const thirdLow = candles[5].low
   const marker = steps[step].marker
   return (
     <svg viewBox="0 216 484 282" className="example-chart" aria-hidden="true">
       <path d="M12 268H472M12 317H472M12 415H472M12 464H472" stroke="var(--line)" />
       <path d="M12 366H395" stroke="var(--text-3)" />
       <text x="472" y="372" textAnchor="end">14.600</text>
-      {step > 0 ? <>
-        <rect x={x(3)} y={low} width={395 - x(3)} height={high - low} fill="var(--zone)" opacity=".18" />
-        <path d={`M${x(3)} ${low}H395M${x(3)} ${high}H395`} stroke="var(--zone)" />
-      </> : null}
+      {step === 0 ? <path d={`M${x(3)} ${firstHigh}H395`} stroke="var(--accent-text)" strokeDasharray="5 5" strokeWidth="2" /> : <>
+        <rect x={x(3)} y={thirdLow} width={395 - x(3)} height={firstHigh - thirdLow} fill="var(--zone)" opacity=".18" />
+        <path d={`M${x(3)} ${thirdLow}H395M${x(3)} ${firstHigh}H395`} stroke="var(--zone)" />
+      </>}
       {candles.slice(0, 5 + step).map((candle, index) => (
         <g key={candle.time} transform={`translate(${x(index)} 0)`} opacity={index < 3 ? 0.4 : 1}>
           <path d={`M0 ${candle.high} V${candle.low}`} stroke="var(--text-2)" strokeWidth="1.7" />
@@ -55,8 +55,9 @@ function LessonChart({ step }: { step: number }) {
           {index >= 3 ? <text y="489" textAnchor="middle">{candle.time}</text> : null}
         </g>
       ))}
-      {step === 0 ? <path d={`M${x(3)} ${high}H395`} stroke="var(--accent-text)" strokeDasharray="5 5" strokeWidth="2" /> : null}
-      <circle cx={x(marker)} cy={step === 0 ? high : candles[marker].low} r="6" fill="var(--accent-text)" stroke="var(--surface)" strokeWidth="2" />
+      {step > 0 ? <circle cx={x(3)} cy={firstHigh} r="4" fill="var(--zone)" /> : null}
+      {step === 2 ? <circle cx={x(5)} cy={thirdLow} r="4" fill="var(--zone)" /> : null}
+      <circle cx={x(marker)} cy={step === 0 ? firstHigh : candles[marker].low} r="6" fill="var(--accent-text)" stroke="var(--surface)" strokeWidth="2" />
     </svg>
   )
 }

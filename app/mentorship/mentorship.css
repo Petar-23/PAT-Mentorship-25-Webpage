@@ -136,18 +136,46 @@
 .m-page-intro { color: var(--m-muted); margin-top: 8px; max-width: 64ch; font-size: 14px; line-height: 1.6; }
 .m-resume { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); position: relative; overflow: hidden; background: var(--m-feature); border-radius: var(--m-radius-feature); margin-bottom: 32px; }
 .m-resume-copy { position: relative; z-index: 1; padding: clamp(24px, 2.4vw, 36px); min-width: 0; }
-/* The offline render is decorative. Only request the active theme, and only where the image is visible. */
+/* Keep the wick tips in frame even when the heading wraps or the card is short. */
 @media (min-width: 640px) {
   .m-resume-art {
+    container-type: size;
+    position: relative;
     margin-left: -48px;
     background: repeating-linear-gradient(130deg, transparent 0 22px, color-mix(in srgb, var(--m-text) 5%, transparent) 22px 23px);
-    mask-image: linear-gradient(90deg, transparent 26px, #000 36%);
+    mask-image: linear-gradient(90deg, transparent 24px, #000 30%);
   }
-  .m-resume-art[data-artwork] { background: url('/images/mentorship/focus-light.webp') 52% 50% / cover no-repeat; }
-  .m-app[data-theme='dark'] .m-resume-art[data-artwork] { background-image: url('/images/mentorship/focus-dark.webp'); }
+  .m-resume-art[data-motif='gap'] {
+    --art-light: url('/images/mentorship/art/gap-light.webp');
+    --art-dark: url('/images/mentorship/art/gap-dark.webp');
+  }
+  .m-resume-art[data-motif='liquidity'] {
+    --art-light: url('/images/mentorship/art/liquidity-light.webp');
+    --art-dark: url('/images/mentorship/art/liquidity-dark.webp');
+  }
+  .m-resume-art[data-motif='structure'] {
+    --art-light: url('/images/mentorship/art/structure-light.webp');
+    --art-dark: url('/images/mentorship/art/structure-dark.webp');
+  }
+  .m-resume-art[data-artwork] { background: none; }
+  .m-resume-art[data-artwork]::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(112%, 160cqh);
+    aspect-ratio: 8 / 5;
+    background: var(--art-light) center / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 19%);
+  }
+  .m-app[data-theme='dark'] .m-resume-art[data-artwork]::before { background-image: var(--art-dark); }
+  @container (aspect-ratio < 10/7) {
+    .m-resume-art[data-artwork]::before { mask-image: linear-gradient(transparent, #000 10% 88%, transparent); }
+  }
 }
 @media (prefers-reduced-data: reduce) {
-  .m-app[data-theme] .m-resume-art[data-artwork] { background-image: none; }
+  .m-resume-art[data-artwork]::before { content: none; }
 }
 .m-resume-label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; color: var(--m-text); font-size: 13px; margin-bottom: 14px; }
 .m-resume-label span:first-child { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }

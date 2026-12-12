@@ -3,7 +3,6 @@ import { SiDiscord } from '@icons-pack/react-simple-icons'
 import { COURSES } from '@/components/landing-v3/content'
 
 const SHOT_ALT = 'Mitgliederbereich: Startseite mit Weiterlernen-Karte und Kursen (Beispielansicht)'
-const SHOT_SIZES = '(max-width: 900px) calc(100vw - 32px), 700px'
 
 export function Bereich() {
   return (
@@ -21,9 +20,9 @@ export function Bereich() {
         <div className="bento">
           <div className="tile">
             <div className="shot">
-              {/* Nur das zum Farbschema passende Bild ist sichtbar; das andere lädt nicht (lazy und display:none). */}
-              <Image className="light" src="/landing/app-light.jpg" alt={SHOT_ALT} width={1440} height={1000} sizes={SHOT_SIZES} />
-              <Image className="dark" src="/landing/app-dark.jpg" alt={SHOT_ALT} width={1440} height={1000} sizes={SHOT_SIZES} />
+              {/* Die voroptimierten WebPs erhalten die feinen Dochte und die Schrift beim Verkleinern. */}
+              <Image unoptimized className="light" src="/landing/app-light.webp" alt={SHOT_ALT} width={1440} height={1000} />
+              <Image unoptimized className="dark" src="/landing/app-dark.webp" alt={SHOT_ALT} width={1440} height={1000} />
               <span className="shot-note">Beispielansicht</span>
             </div>
             <div className="tcap">

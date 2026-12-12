@@ -2,7 +2,7 @@ import { ArrowRight, Check, FileText, Play } from '@/components/mentorship/icons
 import type { ReactNode } from 'react'
 import { MentorshipLink as Link } from './navigation-link'
 import { Progress } from '@/components/ui/progress'
-import { formatLearningDuration } from '@/lib/mentorship-learning'
+import { formatLearningDuration, learningArtwork } from '@/lib/mentorship-learning'
 import type { CourseLearningProgress, LearningTarget, NewLearningContent } from '@/lib/mentorship-learning'
 import { MentorshipCourseList } from './course-list'
 import { LearningArtwork } from './learning-artwork'
@@ -64,7 +64,7 @@ function LearningCard({ target }: { target: LearningTarget }) {
         {isLesson ? <Link className="m-resume-course" href={courseHref} prefetch={false}>Alle Module</Link> : null}
       </div>
     </div>
-    <LearningArtwork />
+    <LearningArtwork motif={learningArtwork(target)} />
   </section>
 }
 

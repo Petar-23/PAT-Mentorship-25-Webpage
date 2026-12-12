@@ -40,7 +40,7 @@ export function ModuleCardUser({ modul, progress = null, courseName = '', entran
       style={{ '--m-card-delay': `${Math.min(entranceOrder, 5) * 40}ms` } as CSSProperties}
     >
       <div className="m-module-cover" data-image-state="loaded">
-        <ModuleCover seed={modul.id} motif={motifFor(courseName, modul.id)} />
+        <ModuleCover seed={modul.id} motif={motifFor(courseName, modul.id, name.title)} />
       </div>
       <div className="m-module-content">
         <div className="m-module-meta"><span>Modul {moduleNumber} · {modul.chaptersCount} Kapitel</span>{duration ? <span>{duration}</span> : null}</div>
