@@ -238,8 +238,8 @@ html:has(.pat-lf .lesson-preview[open]){overflow:hidden}
 .pat-lf .preview-caption p{font-size:15px;line-height:1.5;color:var(--text-2);max-width:74ch}
 .pat-lf .preview-caption button{font-size:14px;line-height:1.2;font-weight:600;padding:0 18px}
 .pat-lf .lesson-preview[data-view="example"]{width:min(590px,calc(100% - 24px))}
-.pat-lf .example{--up:#FFCEA8;--down:#787A88;--zone:#146547;padding:0 clamp(16px,4vw,28px)}
-.pat-lf[data-mode="dark"] .example{--up:#FFD3AF;--down:#767882;--zone:#64DFAC}
+.pat-lf .example{--up:#F3CFB0;--down:#797B85;--wick:#424349;--zone:#2F8273;padding:0 clamp(16px,4vw,28px)}
+.pat-lf[data-mode="dark"] .example{--up:#0E1316;--down:color-mix(in srgb,#9AA2A7 55%,var(--up));--wick:#ECE4D8;--zone:#DE7461}
 .pat-lf .example-context{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--text-2)}
 .pat-lf .example-context strong{font-weight:600;color:var(--text)}
 .pat-lf .example-chart{width:100%;height:auto;max-height:34dvh;font:500 17px var(--sans);fill:var(--text-2);font-variant-numeric:tabular-nums}

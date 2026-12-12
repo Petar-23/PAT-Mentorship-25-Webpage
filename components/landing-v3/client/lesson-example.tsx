@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 // Y-Koordinaten der Kerzen aus der öffentlichen Folie 16 (M2, 21.01.2022).
 // Gleicher Maßstab in allen Schritten. Keine geschätzten Kurse, Signale oder Live-Daten.
@@ -22,12 +22,12 @@ const steps = [
   },
   {
     title: 'Die Bestätigung',
-    text: 'Um 10:30 Uhr schließt die dritte Kerze. Ihr Tief liegt über dem Hoch der ersten um 10:24 Uhr. Die grüne Lücke dazwischen ist die bullische Fair Value Gap.',
+    text: 'Um 10:30 Uhr schließt die dritte Kerze. Ihr Tief liegt über dem Hoch der ersten um 10:24 Uhr. Die Lücke zwischen den beiden Dochten ist die bullische Fair Value Gap.',
     marker: 5,
   },
   {
     title: 'Der Rücklauf',
-    text: 'Die Kerze von 10:30 bis 10:32 Uhr erreicht 14.614,00. Sie läuft in die grüne Fläche zurück. Zu diesem Zeitpunkt ist die Lücke schon bestätigt.',
+    text: 'Die Kerze von 10:30 bis 10:32 Uhr erreicht 14.614,00. Ihr Docht reicht in die schraffierte Fläche. Zu diesem Zeitpunkt ist die Lücke schon bestätigt.',
     marker: 6,
   },
 ]
@@ -35,29 +35,37 @@ const steps = [
 const x = (index: number) => 30 + 58 * index
 
 function LessonChart({ step }: { step: number }) {
+  const hatchId = useId()
   const firstHigh = candles[3].high
   const thirdLow = candles[5].low
+  const gap = { x: x(3), y: thirdLow, width: 395 - x(3), height: firstHigh - thirdLow }
   const marker = steps[step].marker
   return (
     <svg viewBox="0 216 484 282" className="example-chart" aria-hidden="true">
       <path d="M12 268H472M12 317H472M12 415H472M12 464H472" stroke="var(--line)" />
       <path d="M12 366H395" stroke="var(--text-3)" />
       <text x="472" y="372" textAnchor="end">14.600</text>
-      {step === 0 ? <path d={`M${x(3)} ${firstHigh}H395`} stroke="var(--accent-text)" strokeDasharray="5 5" strokeWidth="2" /> : <>
-        <rect x={x(3)} y={thirdLow} width={395 - x(3)} height={firstHigh - thirdLow} fill="var(--zone)" opacity=".18" />
+      {step === 0 ? <path d={`M${x(3)} ${firstHigh}H395`} stroke="var(--wick)" strokeDasharray="5 5" strokeWidth="2" /> : <>
+        <defs>
+          <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M0 6L6 0" stroke="var(--zone)" opacity=".65" />
+          </pattern>
+        </defs>
+        <rect {...gap} fill="var(--zone)" opacity=".08" />
+        <rect {...gap} fill={`url(#${hatchId})`} />
         <path d={`M${x(3)} ${thirdLow}H395M${x(3)} ${firstHigh}H395`} stroke="var(--zone)" />
       </>}
       {candles.slice(0, 5 + step).map((candle, index) => (
         <g key={candle.time} transform={`translate(${x(index)} 0)`} opacity={index < 3 ? 0.4 : 1}>
-          <path d={`M0 ${candle.high} V${candle.low}`} stroke="var(--text-2)" strokeWidth="1.7" />
+          <path d={`M0 ${candle.high} V${candle.low}`} stroke="var(--wick)" strokeWidth="1.7" />
           <rect x="-18" y={candle.top} width="36" height={candle.bottom - candle.top} rx="1"
-            fill={candle.up ? 'var(--up)' : 'var(--down)'} stroke="var(--text-2)" strokeWidth="1.2" />
+            fill={candle.up ? 'var(--up)' : 'var(--down)'} stroke="var(--wick)" strokeWidth="1.2" />
           {index >= 3 ? <text y="489" textAnchor="middle">{candle.time}</text> : null}
         </g>
       ))}
       {step > 0 ? <circle cx={x(3)} cy={firstHigh} r="4" fill="var(--zone)" /> : null}
       {step === 2 ? <circle cx={x(5)} cy={thirdLow} r="4" fill="var(--zone)" /> : null}
-      <circle cx={x(marker)} cy={step === 0 ? firstHigh : candles[marker].low} r="6" fill="var(--accent-text)" stroke="var(--surface)" strokeWidth="2" />
+      <circle cx={x(marker)} cy={step === 0 ? firstHigh : candles[marker].low} r="6" fill="var(--wick)" stroke="var(--surface)" strokeWidth="2" />
     </svg>
   )
 }
