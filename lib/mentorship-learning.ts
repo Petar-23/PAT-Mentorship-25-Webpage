@@ -52,10 +52,24 @@ export function chartTopic(title: string): ChartTopic | null {
   return null
 }
 
+export type LearningMotif = ChartTopic | 'po3' | 'nwog' | 'org' | 'range' | 'session' | 'journal' | 'htf'
+
+// These extra illustrations are specific to the resume card. Module covers use chartTopic.
+function lessonMotif(title: string): LearningMotif | null {
+  if (/\b(?:po3|power[\s-]+of[\s-]+(?:three|3))\b/i.test(title)) return 'po3'
+  if (/\b(?:nwogs?|new[\s-]+week[\s-]+opening[\s-]+gaps?)\b/i.test(title)) return 'nwog'
+  if (/\b(?:rth[\s-]+(?:org|gaps?)|opening[\s-]+range[\s-]+gaps?)\b/i.test(title)) return 'org'
+  if (/\b(?:dealing[\s-]+range|equilibrium|premium\s*(?:und|and|&|\/)\s*discount)\b/i.test(title)) return 'range'
+  if (/\blondon(?:er)?[\s-]+(?:session|sitzung|kill[\s-]*zone)\b/i.test(title)) return 'session'
+  if (/\b(?:trading[\s-]*)?journal(?:ing|s)?\b/i.test(title)) return 'journal'
+  if (/\b(?:htf|höheren?[\s-]+time[\s-]*frames?|hoch der vorwoche|vorwochenhoch)\b/i.test(title)) return 'htf'
+  return chartTopic(title)
+}
+
 /** Prefer the specific lesson over a broader module name. */
-export function learningArtwork(target: LearningTarget): ChartTopic {
+export function learningArtwork(target: LearningTarget): LearningMotif {
   if (target.kind !== 'lesson') return 'structure'
-  return chartTopic(target.videoTitle) ?? chartTopic(target.moduleName) ?? 'structure'
+  return lessonMotif(target.videoTitle) ?? lessonMotif(target.moduleName) ?? 'structure'
 }
 
 export function matchesLearningStatus(
